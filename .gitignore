@@ -1,46 +1,171 @@
-# Claude Code temporary files
-tmpclaude-*-cwd
+# =============================================================================
+# GraphRAG vs Vector RAG - Git Ignore
+# =============================================================================
 
+# Claude Code
+.claude/
+CLAUDE.md
+claude.md
+tmpclaude-*-cwd
+.claudeignore
+
+# =============================================================================
 # Python
+# =============================================================================
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 .Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
 env/
 venv/
 ENV/
-.venv
+.venv/
 pip-log.txt
 pip-delete-this-directory.txt
+
+# Testing
 .pytest_cache/
 .coverage
 htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+.hypothesis/
 
+# =============================================================================
 # Jupyter Notebook
-.ipynb_checkpoints
+# =============================================================================
+.ipynb_checkpoints/
 *.ipynb_checkpoints/
 
-# Environment variables
+# =============================================================================
+# Environment & Secrets
+# =============================================================================
 .env
 .env.local
+.env.*.local
+*.pem
+*.key
+credentials.json
+secrets.json
 
-# IDEs
+# =============================================================================
+# IDE & Editors
+# =============================================================================
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
+.spyderproject
+.spyproject
+.ropeproject
 
-# OS
+# =============================================================================
+# OS Generated
+# =============================================================================
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
 Thumbs.db
 
-# Project specific
-data/raw/
-data/processed/
-results/
-models/
+# =============================================================================
+# Project Specific - Data & Models
+# =============================================================================
+# Raw data (add your own data, don't commit)
+data/raw/*
+!data/raw/.gitkeep
+
+# Processed data
+data/processed/*
+!data/processed/.gitkeep
+
+# Embeddings (large files)
+data/embeddings/*
+!data/embeddings/.gitkeep
+
+# =============================================================================
+# Project Specific - Experiments
+# =============================================================================
+# Experiment results (can be large)
+experiments/results/*
+!experiments/results/.gitkeep
+
+# Logs
+experiments/logs/*
+!experiments/logs/.gitkeep
 *.log
-/.claude
-CLAUDE.md
+
+# Model checkpoints (can be very large)
+experiments/checkpoints/*
+!experiments/checkpoints/.gitkeep
+
+# =============================================================================
+# Project Specific - ML & Models
+# =============================================================================
+# Model files
+*.pt
+*.pth
+*.h5
+*.hdf5
+*.onnx
+*.pkl
+*.pickle
+*.joblib
+
+# FAISS indices
+*.faiss
+
+# Large model downloads
+models/
+*.bin
+
+# =============================================================================
+# Documentation Build
+# =============================================================================
+docs/_build/
+site/
+
+# =============================================================================
+# Misc
+# =============================================================================
+# Temporary files
+*.tmp
+*.temp
+*.bak
+
+# Graph visualization outputs
+*.html
+!notebooks/*.html
+
+# MLflow
+mlruns/
+
+# Weights & Biases
+wandb/
+
+# Neo4j
+neo4j/data/
+neo4j/logs/
