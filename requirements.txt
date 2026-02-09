@@ -10,6 +10,9 @@ chromadb>=0.4.0
 
 # Knowledge Graph
 networkx>=3.0
+neo4j>=5.0.0  # Neo4j driver for GraphRAG
+python-igraph>=0.11.0
+leidenalg>=0.10.0
 
 # LLM API
 openai>=1.0.0

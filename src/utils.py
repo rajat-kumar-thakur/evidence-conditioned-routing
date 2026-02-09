@@ -56,8 +56,8 @@ def compute_exact_match(prediction: str, ground_truth: str) -> float:
     return float(normalize_answer(prediction) == normalize_answer(ground_truth))
 
 
-def chunk_text(text: str, chunk_size: int = 512, overlap: int = 50) -> List[str]:
-    """Split text into overlapping chunks."""
+def chunk_text(text: str, chunk_size: int = 256, overlap: int = 0) -> List[str]:
+    """Split text into chunks."""
     words = text.split()
     chunks = []
 
@@ -78,3 +78,22 @@ def format_context(documents: List[str], max_length: int = 8000) -> str:
         context = context[:max_length] + "..."
 
     return context
+
+
+def resolve_max_tokens_param(model: str) -> str:
+    """Return the correct max tokens parameter name for a given model."""
+    if not model:
+        return "max_tokens"
+    model_lower = model.lower()
+    if model_lower.startswith(("gpt-5", "o1", "o3")):
+        return "max_completion_tokens"
+    return "max_tokens"
+
+
+def apply_max_tokens_param(params: Dict[str, Any], model: str, max_tokens: int) -> Dict[str, Any]:
+    """Apply the appropriate max tokens parameter to request params."""
+    if max_tokens is None:
+        return params
+    param_name = resolve_max_tokens_param(model)
+    params[param_name] = max_tokens
+    return params

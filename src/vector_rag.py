@@ -1,9 +1,15 @@
 """
-Vector RAG Implementation using ChromaDB and Sentence Transformers.
+Vector RAG Implementation matching the paper methodology.
+
+Paper: "RAG vs. GraphRAG: A Systematic Evaluation and Key Insights"
+Section 3.1 — Semantic similarity-based retrieval:
+  - Split text into ~256-token chunks
+  - Embed with OpenAI text-embedding-ada-002
+  - Retrieve top-10 chunks by cosine similarity
+  - Generate answer with LLM
 """
 import time
-from typing import List, Dict, Any, Optional, Tuple
-from sentence_transformers import SentenceTransformer
+from typing import List, Dict, Any, Tuple
 import chromadb
 from openai import OpenAI
 
@@ -12,58 +18,84 @@ from .config import (
     OPENAI_API_KEY, LLM_MODEL, LLM_TEMPERATURE, LLM_MAX_TOKENS,
     EMBEDDINGS_DIR
 )
-from .utils import chunk_text, format_context
+from .utils import chunk_text, format_context, apply_max_tokens_param
 
 
 class VectorRAG:
-    """Vector-based Retrieval Augmented Generation system."""
+    """Vanilla semantic-similarity RAG (paper Section 3.1)."""
 
-    def __init__(self, collection_name: str = "hotpotqa"):
-        """
-        Initialize Vector RAG system.
+    def __init__(self, collection_name: str = "hotpotqa", rebuild_index: bool = False):
+        if not OPENAI_API_KEY:
+            raise RuntimeError("OPENAI_API_KEY not set.")
 
-        Args:
-            collection_name: Name for the ChromaDB collection
-        """
-        # Initialize embedding model
-        print(f"Loading embedding model: {EMBEDDING_MODEL}")
-        self.embedding_model = SentenceTransformer(EMBEDDING_MODEL)
+        self.client = OpenAI(api_key=OPENAI_API_KEY)
 
-        # Initialize ChromaDB (persistent storage)
+        # ChromaDB persistent storage
         persist_path = str(EMBEDDINGS_DIR / "chroma_db")
         self.chroma_client = chromadb.PersistentClient(path=persist_path)
 
-        # Get or create collection
+        if rebuild_index:
+            try:
+                self.chroma_client.delete_collection(name=collection_name)
+                print(f"Deleted existing collection: {collection_name}")
+            except Exception:
+                pass
+
+        collection_metadata = {
+            "hnsw:space": "cosine",
+            "embedding_model": EMBEDDING_MODEL
+        }
+
         self.collection = self.chroma_client.get_or_create_collection(
             name=collection_name,
-            metadata={"hnsw:space": "cosine"}
+            metadata=collection_metadata
         )
 
-        # Initialize OpenAI client
-        self.llm_client = OpenAI(api_key=OPENAI_API_KEY)
+        # Validate embedding model consistency
+        if self.collection.count() > 0:
+            existing_meta = self.collection.metadata or {}
+            stored_model = existing_meta.get("embedding_model")
+            if stored_model and stored_model != EMBEDDING_MODEL:
+                raise RuntimeError(
+                    f"Embedding mismatch: collection uses {stored_model} "
+                    f"but config is {EMBEDDING_MODEL}. Use rebuild_index=True."
+                )
 
-        print(f"VectorRAG initialized. Collection: {collection_name}")
+        print(f"VectorRAG initialized (embedding={EMBEDDING_MODEL}, "
+              f"top_k={VECTOR_TOP_K}, chunk_size={CHUNK_SIZE})")
+
+    def _get_embeddings(self, texts: List[str], show_progress: bool = False) -> List[List[float]]:
+        """Get embeddings using OpenAI API."""
+        from tqdm import tqdm
+
+        all_embeddings = []
+        batch_size = 100
+
+        iterator = range(0, len(texts), batch_size)
+        if show_progress:
+            iterator = tqdm(iterator, desc="Generating embeddings")
+
+        for i in iterator:
+            batch = texts[i:i + batch_size]
+            response = self.client.embeddings.create(
+                model=EMBEDDING_MODEL,
+                input=batch
+            )
+            batch_embeddings = [item.embedding for item in response.data]
+            all_embeddings.extend(batch_embeddings)
+
+        return all_embeddings
 
     def index_documents(self, documents: List[Dict[str, str]], show_progress: bool = True):
-        """
-        Index documents into the vector store.
-
-        Args:
-            documents: List of dicts with 'doc_id', 'title', 'text'
-            show_progress: Whether to show progress bar
-        """
+        """Index documents: chunk → embed → store in ChromaDB."""
         from tqdm import tqdm
 
         all_chunks = []
         all_ids = []
         all_metadatas = []
 
-        iterator = tqdm(documents, desc="Chunking documents") if show_progress else documents
-
-        for doc in iterator:
-            # Chunk the document
+        for doc in tqdm(documents, desc="Chunking documents", disable=not show_progress):
             chunks = chunk_text(doc["text"], CHUNK_SIZE, CHUNK_OVERLAP)
-
             for i, chunk in enumerate(chunks):
                 chunk_id = f"{doc['doc_id']}_chunk_{i}"
                 all_chunks.append(chunk)
@@ -74,42 +106,37 @@ class VectorRAG:
                     "chunk_index": i
                 })
 
-        # Generate embeddings in batches
-        print(f"Generating embeddings for {len(all_chunks)} chunks...")
-        embeddings = self.embedding_model.encode(
-            all_chunks,
-            show_progress_bar=show_progress,
-            batch_size=32
-        )
+        if not all_chunks:
+            print("No chunks to index")
+            return
 
-        # Add to collection
-        print("Adding to ChromaDB...")
-        self.collection.add(
-            ids=all_ids,
-            embeddings=embeddings.tolist(),
-            documents=all_chunks,
-            metadatas=all_metadatas
-        )
+        print(f"Generated {len(all_chunks)} chunks from {len(documents)} documents")
+
+        embeddings = self._get_embeddings(all_chunks, show_progress=show_progress)
+
+        batch_size = 5000
+        for i in tqdm(range(0, len(all_chunks), batch_size), desc="Inserting into ChromaDB", disable=not show_progress):
+            end_idx = min(i + batch_size, len(all_chunks))
+            self.collection.add(
+                ids=all_ids[i:end_idx],
+                embeddings=embeddings[i:end_idx],
+                documents=all_chunks[i:end_idx],
+                metadatas=all_metadatas[i:end_idx]
+            )
 
         print(f"Indexed {len(all_chunks)} chunks from {len(documents)} documents")
 
-    def retrieve(self, query: str, top_k: int = VECTOR_TOP_K) -> Tuple[List[str], float]:
-        """
-        Retrieve relevant documents for a query.
-
-        Args:
-            query: The search query
-            top_k: Number of results to return
-
-        Returns:
-            Tuple of (list of relevant text chunks, retrieval time in ms)
-        """
+    def retrieve(
+        self,
+        query: str,
+        top_k: int = VECTOR_TOP_K,
+        include_metadata: bool = False
+    ) -> Tuple[List[str], float]:
+        """Retrieve top-k chunks by semantic similarity."""
         start_time = time.time()
 
-        # Encode query
-        query_embedding = self.embedding_model.encode(query).tolist()
+        query_embedding = self._get_embeddings([query])[0]
 
-        # Search
         results = self.collection.query(
             query_embeddings=[query_embedding],
             n_results=top_k,
@@ -119,38 +146,42 @@ class VectorRAG:
         retrieval_time = (time.time() - start_time) * 1000
 
         documents = results["documents"][0] if results["documents"] else []
+        metadatas = results.get("metadatas", [[]])[0] if results.get("metadatas") else []
+        distances = results.get("distances", [[]])[0] if results.get("distances") else []
+
+        if include_metadata:
+            return documents, retrieval_time, metadatas, distances
 
         return documents, retrieval_time
 
     def generate_answer(self, query: str, context: str) -> Tuple[str, float]:
-        """
-        Generate answer using LLM.
-
-        Args:
-            query: The question
-            context: Retrieved context
-
-        Returns:
-            Tuple of (answer string, generation time in ms)
-        """
+        """Generate answer using LLM with retrieved context."""
         start_time = time.time()
 
-        prompt = f"""Answer the question based on the given context. Be concise and direct.
-If the answer cannot be found in the context, say "I don't know."
+        prompt = f"""You are a precise question-answering system. Answer the question using ONLY the provided context.
+
+Rules:
+- Give a SHORT, DIRECT answer (1-5 words when possible)
+- For yes/no questions, answer "yes" or "no"
+- For names, dates, or numbers, give just the name/date/number
+- If the answer is not in the context, say "unknown"
 
 Context:
 {context}
 
 Question: {query}
 
-Answer:"""
+Answer (be concise):"""
 
-        response = self.llm_client.chat.completions.create(
-            model=LLM_MODEL,
-            messages=[{"role": "user", "content": prompt}],
-            temperature=LLM_TEMPERATURE,
-            max_tokens=LLM_MAX_TOKENS
-        )
+        params = {
+            "model": LLM_MODEL,
+            "messages": [{"role": "user", "content": prompt}]
+        }
+        params = apply_max_tokens_param(params, LLM_MODEL, LLM_MAX_TOKENS)
+        if LLM_TEMPERATURE is not None:
+            params["temperature"] = LLM_TEMPERATURE
+
+        response = self.client.chat.completions.create(**params)
 
         answer = response.choices[0].message.content.strip()
         generation_time = (time.time() - start_time) * 1000
@@ -158,25 +189,11 @@ Answer:"""
         return answer, generation_time
 
     def query(self, question: str, top_k: int = VECTOR_TOP_K) -> Dict[str, Any]:
-        """
-        Full RAG pipeline: retrieve and generate.
-
-        Args:
-            question: The question to answer
-            top_k: Number of documents to retrieve
-
-        Returns:
-            Dict with answer, retrieved docs, and timing info
-        """
+        """Full RAG pipeline: retrieve → generate."""
         total_start = time.time()
 
-        # Retrieve
         documents, retrieval_time = self.retrieve(question, top_k)
-
-        # Format context
         context = format_context(documents)
-
-        # Generate
         answer, generation_time = self.generate_answer(question, context)
 
         total_time = (time.time() - total_start) * 1000
@@ -194,7 +211,6 @@ Answer:"""
         }
 
     def get_collection_stats(self) -> Dict[str, Any]:
-        """Get statistics about the indexed collection."""
         return {
             "collection_name": self.collection.name,
             "num_chunks": self.collection.count(),
@@ -203,23 +219,12 @@ Answer:"""
 
 
 def build_vector_index(samples: List[Dict[str, Any]], collection_name: str = "hotpotqa") -> VectorRAG:
-    """
-    Build vector index from HotpotQA samples.
-
-    Args:
-        samples: List of HotpotQA samples
-        collection_name: Name for the collection
-
-    Returns:
-        Initialized VectorRAG instance with indexed documents
-    """
+    """Build vector index from samples."""
     from .data_loader import get_corpus_from_samples
 
-    # Extract corpus
     corpus = get_corpus_from_samples(samples)
     print(f"Extracted {len(corpus)} documents from {len(samples)} samples")
 
-    # Initialize and index
     vector_rag = VectorRAG(collection_name)
     vector_rag.index_documents(corpus)
 
@@ -227,32 +232,23 @@ def build_vector_index(samples: List[Dict[str, Any]], collection_name: str = "ho
 
 
 if __name__ == "__main__":
-    # Test the Vector RAG pipeline
     from .data_loader import load_samples
 
-    # Load samples
     samples = load_samples("hotpotqa_100.json")
-
-    # Build index
     vector_rag = build_vector_index(samples, "hotpotqa_test")
 
-    # Print stats
     print("\n" + "="*50)
     print("Collection Stats:")
     print(vector_rag.get_collection_stats())
 
-    # Test query
     test_question = samples[0]["question"]
     expected_answer = samples[0]["answer"]
 
-    print("\n" + "="*50)
-    print(f"Test Question: {test_question}")
+    print(f"\nTest Question: {test_question}")
     print(f"Expected Answer: {expected_answer}")
 
     result = vector_rag.query(test_question)
 
-    print(f"\nGenerated Answer: {result['answer']}")
-    print(f"\nTiming:")
-    print(f"  Retrieval: {result['timing']['retrieval_ms']:.1f}ms")
-    print(f"  Generation: {result['timing']['generation_ms']:.1f}ms")
-    print(f"  Total: {result['timing']['total_ms']:.1f}ms")
+    print(f"Generated Answer: {result['answer']}")
+    print(f"Retrieval: {result['timing']['retrieval_ms']:.1f}ms")
+    print(f"Generation: {result['timing']['generation_ms']:.1f}ms")
