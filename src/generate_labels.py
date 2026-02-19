@@ -6,7 +6,7 @@ import json
 import time
 from typing import List, Dict, Any, Tuple, Optional
 from pathlib import Path
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 from tqdm import tqdm
 import random
 
@@ -17,7 +17,7 @@ from .config import (
     CHUNK_SIZE, CHUNK_OVERLAP
 )
 from .data_loader import (
-    load_hotpotqa, save_samples, load_samples, get_corpus_from_samples,
+    load_hotpotqa, save_samples, load_samples,
     load_2wikimultihopqa, load_musique, load_multi_dataset
 )
 from .vector_rag import VectorRAG
@@ -222,10 +222,48 @@ def generate_labels(
             print(f"Config metadata saved to: {meta_path}")
         return existing_results
 
-    # Extract corpus and build indices
+    # Keep only title/text inside each context entry while indexing.
+    # This drops large sentence arrays from memory for large runs.
+    for sample in samples:
+        context = sample.get("context")
+        if not context:
+            continue
+        compact_context = []
+        for ctx in context:
+            if not isinstance(ctx, dict):
+                continue
+            text = ctx.get("text")
+            if text is None:
+                sentences = ctx.get("sentences", [])
+                text = " ".join(sentences) if isinstance(sentences, list) else str(sentences)
+            compact_context.append({
+                "title": ctx.get("title", ""),
+                "text": text
+            })
+        sample["context"] = compact_context
+
+    import gc
+    gc.collect()
+    print("Compacted sample contexts for indexing")
+
+    # Build indices from a streaming corpus view to avoid materializing large lists.
     print("\nBuilding indices...")
-    corpus = get_corpus_from_samples(samples)
-    print(f"Corpus: {len(corpus)} unique documents from {len(samples)} samples")
+
+    def iter_corpus_documents():
+        seen_titles = set()
+        doc_counter = 0
+        for sample in samples:
+            for ctx in sample.get("context", []):
+                title = ctx.get("title", "")
+                if title in seen_titles:
+                    continue
+                seen_titles.add(title)
+                yield {
+                    "doc_id": f"doc_{doc_counter}",
+                    "title": title,
+                    "text": ctx.get("text", "")
+                }
+                doc_counter += 1
 
     # Initialize RAG systems
     print("\n--- Initializing Vector RAG ---")
@@ -241,20 +279,24 @@ def generate_labels(
     # Check if we need to index
     if vector_rag.collection.count() == 0:
         print("Indexing documents for Vector RAG...")
-        vector_rag.index_documents(corpus)
+        vector_rag.index_documents(iter_corpus_documents())
     else:
         print(f"Using existing index with {vector_rag.collection.count()} chunks")
 
     print("\n--- Initializing GraphRAG ---")
     graph_rag = GraphRAG()
     triplet_cache = str(PROCESSED_DATA_DIR / "triplet_cache.json")
-    graph_rag.index_documents(corpus, triplet_cache_path=triplet_cache)
+    graph_rag.index_documents(iter_corpus_documents(), triplet_cache_path=triplet_cache)
 
-    # Free corpus memory — no longer needed after indexing
-    corpus_size = len(corpus)
-    del corpus
     import gc; gc.collect()
-    print(f"Freed corpus memory ({corpus_size} documents)")
+    print("Index build complete")
+
+    # Keep only fields needed for labeling to reduce RAM footprint during long runs.
+    for sample in samples:
+        sample.pop("context", None)
+        sample.pop("supporting_facts", None)
+    gc.collect()
+    print("Freed per-sample context memory")
 
     # Process samples
     results = existing_results.copy()
@@ -363,56 +405,69 @@ def generate_labels(
     print(f"Processing {concurrent_samples} samples concurrently "
           f"({inner_workers} inner workers, skip_llm={skip_llm})")
 
-    pending = samples[start_idx:]
+    pending_total = len(samples) - start_idx
 
     # Shared inner pool for all LLM/retrieval calls
     inner_pool = ThreadPoolExecutor(max_workers=inner_workers)
 
-    # Submit all samples to an outer pool
+    # Submit a bounded number of outer tasks to avoid huge future queues.
     with ThreadPoolExecutor(max_workers=concurrent_samples) as outer_pool:
-        future_to_idx = {
-            outer_pool.submit(_process_one_sample, pending[bi], inner_pool): bi
-            for bi in range(len(pending))
-        }
-
         result_buffer = {}
-        pbar = tqdm(total=len(pending), desc="Generating labels")
+        pbar = tqdm(total=pending_total, desc="Generating labels")
         completed_count = 0
+        in_flight = {}
+        next_rel_idx = 0
 
-        for future in as_completed(future_to_idx):
-            bi = future_to_idx[future]
-            try:
-                result = future.result()
-                elapsed = result.pop("_elapsed")
-                sample_times.append(elapsed)
-                result_buffer[bi] = result
-            except Exception as e:
-                idx = start_idx + bi
-                print(f"\n  Error on sample {idx}: {e}")
+        # Prime the queue
+        while next_rel_idx < pending_total and len(in_flight) < concurrent_samples:
+            abs_idx = start_idx + next_rel_idx
+            fut = outer_pool.submit(_process_one_sample, samples[abs_idx], inner_pool)
+            in_flight[fut] = next_rel_idx
+            next_rel_idx += 1
 
-            completed_count += 1
-            pbar.update(1)
+        while in_flight:
+            done, _ = wait(in_flight.keys(), return_when=FIRST_COMPLETED)
+            for future in done:
+                bi = in_flight.pop(future)
+                try:
+                    result = future.result()
+                    elapsed = result.pop("_elapsed")
+                    sample_times.append(elapsed)
+                    result_buffer[bi] = result
+                except Exception as e:
+                    idx = start_idx + bi
+                    print(f"\n  Error on sample {idx}: {e}")
 
-            # Flush results in order
-            while True:
-                next_idx = len(results) - len(existing_results)
-                if next_idx in result_buffer:
-                    results.append(result_buffer.pop(next_idx))
-                else:
-                    break
+                completed_count += 1
+                pbar.update(1)
 
-            # Save checkpoint
-            total_done = len(results)
-            if total_done > 0 and total_done % batch_size == 0:
-                with open(output_path, 'w', encoding='utf-8') as f:
-                    json.dump(results, f, indent=2)
-                elapsed_t = time.time() - run_start_time
-                avg_per_sample = elapsed_t / completed_count
-                remaining = avg_per_sample * (len(pending) - completed_count)
-                print(f"\n  Checkpoint at {total_done} | "
-                      f"Elapsed: {elapsed_t/60:.1f}min | "
-                      f"Avg: {avg_per_sample:.1f}s/sample | "
-                      f"ETA: {remaining/60:.1f}min")
+                # Keep queue full.
+                if next_rel_idx < pending_total:
+                    abs_idx = start_idx + next_rel_idx
+                    fut = outer_pool.submit(_process_one_sample, samples[abs_idx], inner_pool)
+                    in_flight[fut] = next_rel_idx
+                    next_rel_idx += 1
+
+                # Flush results in order
+                while True:
+                    next_idx = len(results) - len(existing_results)
+                    if next_idx in result_buffer:
+                        results.append(result_buffer.pop(next_idx))
+                    else:
+                        break
+
+                # Save checkpoint
+                total_done = len(results)
+                if total_done > 0 and total_done % batch_size == 0:
+                    with open(output_path, 'w', encoding='utf-8') as f:
+                        json.dump(results, f, indent=2)
+                    elapsed_t = time.time() - run_start_time
+                    avg_per_sample = elapsed_t / completed_count
+                    remaining = avg_per_sample * (pending_total - completed_count)
+                    print(f"\n  Checkpoint at {total_done} | "
+                          f"Elapsed: {elapsed_t/60:.1f}min | "
+                          f"Avg: {avg_per_sample:.1f}s/sample | "
+                          f"ETA: {remaining/60:.1f}min")
 
         pbar.close()
 

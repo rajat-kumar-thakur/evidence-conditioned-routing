@@ -184,19 +184,19 @@ class FeatureExtractor:
 
         # Extract complexity + syntactic features (batch SpaCy for speed)
         print("Extracting complexity & syntactic features...")
-        all_extra_features = []
-        docs_nlp = list(self.nlp.pipe(queries, batch_size=64))
+        n_queries = len(queries)
+        extra_matrix = np.zeros((n_queries, 15), dtype=np.float32)
 
-        iterator = zip(queries, docs_nlp)
+        doc_iter = self.nlp.pipe(queries, batch_size=64)
+        iterator = enumerate(zip(queries, doc_iter))
         if show_progress:
-            iterator = tqdm(iterator, total=len(queries), desc="Query features")
+            iterator = tqdm(iterator, total=n_queries, desc="Query features")
 
-        for query, doc in iterator:
+        for idx, (query, doc) in iterator:
             complexity = self.extract_complexity_features(query, doc=doc)
             syntactic = self.extract_syntactic_features(query, doc=doc)
-            all_extra_features.append(np.concatenate([complexity, syntactic]))
-
-        extra_matrix = np.array(all_extra_features)
+            extra_matrix[idx, :10] = complexity
+            extra_matrix[idx, 10:] = syntactic
 
         # Combine: [embeddings | complexity | syntactic]
         return np.concatenate([embeddings, extra_matrix], axis=1)

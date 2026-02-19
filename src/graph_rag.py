@@ -401,19 +401,17 @@ class GraphRAG:
         """
         from collections import defaultdict
 
-        self._entity_set: Set[str] = set(self.graph.nodes())
         # word -> set of entities containing that word (inverted index)
         self._word_to_entities: Dict[str, Set[str]] = defaultdict(set)
-        # entity -> pre-computed non-stop words
-        self._entity_words: Dict[str, Set[str]] = {}
+        entity_count = 0
 
-        for ent in self._entity_set:
+        for ent in self.graph.nodes():
+            entity_count += 1
             words = set(ent.split()) - _STOP_WORDS
-            self._entity_words[ent] = words
             for w in words:
                 self._word_to_entities[w].add(ent)
 
-        print(f"Entity indexes built: {len(self._entity_set)} entities, "
+        print(f"Entity indexes built: {entity_count} entities, "
               f"{len(self._word_to_entities)} unique words")
 
     def _match_entities(self, query_entities: List[str]) -> Tuple[Set[str], Dict[str, float]]:
@@ -424,7 +422,7 @@ class GraphRAG:
             scores: dict mapping KG entity -> match quality (1.0=exact, 0.7=substr, 0.4=overlap)
         """
         # Lazy-build indexes if not yet built
-        if not hasattr(self, '_entity_set') or self._entity_set is None:
+        if not hasattr(self, '_word_to_entities') or self._word_to_entities is None:
             self._build_entity_indexes()
 
         matched = set()
@@ -435,8 +433,8 @@ class GraphRAG:
             if not q_norm or len(q_norm) <= 1:
                 continue
 
-            # 1. Exact match (O(1) set lookup)
-            if q_norm in self._entity_set:
+            # 1. Exact match on graph node table.
+            if self.graph.has_node(q_norm):
                 matched.add(q_norm)
                 scores[q_norm] = max(scores.get(q_norm, 0), 1.0)
                 continue
@@ -458,7 +456,7 @@ class GraphRAG:
             # 2b. Word overlap match — only check candidates
             if q_words:
                 for kg_ent in candidates:
-                    kg_words = self._entity_words.get(kg_ent, set())
+                    kg_words = set(kg_ent.split()) - _STOP_WORDS
                     if not kg_words:
                         continue
                     overlap = q_words & kg_words
@@ -706,108 +704,145 @@ class GraphRAG:
         self.community_reports.clear()
         self.entity_descriptions.clear()
 
-        # Step 1: Chunk all documents (256-token chunks matching paper)
-        all_chunk_data = []
-        for doc in tqdm(documents, desc="Chunking documents", disable=not show_progress):
-            chunks = chunk_text(doc["text"], CHUNK_SIZE, CHUNK_OVERLAP)
-            for i, chunk_text_content in enumerate(chunks):
-                chunk_id = f"{doc['doc_id']}_chunk_{i}"
-                self.chunks[chunk_id] = chunk_text_content
-                all_chunk_data.append({
-                    "chunk_id": chunk_id,
-                    "text": chunk_text_content,
-                    "doc_id": doc["doc_id"],
-                    "title": doc["title"]
-                })
-
-        print(f"Created {len(all_chunk_data)} chunks from {len(documents)} documents")
-
-        # Step 2: Extract triplets
+        # Step 1 + 2: Chunk documents and extract triplets
         total_triplets = 0
         failed_chunks = 0
+        total_chunks = 0
+        total_docs = 0
 
         if self.use_spacy:
-            # ---- SpaCy extraction (fast, no LLM) ----
+            # ---- SpaCy extraction (fast, no LLM) with bounded in-memory buffers ----
             print("Extracting triplets with SpaCy dependency parsing...")
-            texts = [cd["text"] for cd in all_chunk_data]
-            chunk_ids = [cd["chunk_id"] for cd in all_chunk_data]
+            text_buffer: List[str] = []
+            chunk_id_buffer: List[str] = []
+            spacy_buffer_size = 256
 
-            # Batch process with nlp.pipe for speed
-            for doc, cid in zip(
-                tqdm(self.nlp.pipe(texts, batch_size=200, n_process=1),
-                     total=len(texts), desc="Extracting triplets (SpaCy)",
-                     disable=not show_progress),
-                chunk_ids
-            ):
-                triplets = []
-                for sent in doc.sents:
-                    # SVO extraction
-                    for token in sent:
-                        if token.pos_ not in ("VERB", "AUX") or (token.pos_ == "AUX" and token.dep_ != "ROOT"):
-                            continue
-                        subjects = []
-                        objects = []
-                        is_passive = False
-                        for child in token.children:
-                            if child.dep_ == "nsubj":
-                                subjects.append(self._get_noun_phrase(child))
-                            elif child.dep_ == "nsubjpass":
-                                subjects.append(self._get_noun_phrase(child))
-                                is_passive = True
-                            elif child.dep_ in ("dobj", "attr"):
-                                objects.append(self._get_noun_phrase(child))
-                            elif child.dep_ == "prep":
-                                for gc in child.children:
-                                    if gc.dep_ == "pobj":
-                                        objects.append(self._get_noun_phrase(gc))
-                        rel = token.lemma_
-                        if is_passive:
+            triplet_progress = None
+            if show_progress:
+                triplet_progress = tqdm(desc="Extracting triplets (SpaCy)", unit="chunk")
+
+            def process_spacy_buffer():
+                nonlocal total_triplets, failed_chunks
+                if not text_buffer:
+                    return
+
+                batch_texts = list(text_buffer)
+                batch_chunk_ids = list(chunk_id_buffer)
+                text_buffer.clear()
+                chunk_id_buffer.clear()
+
+                for doc_nlp, cid in zip(
+                    self.nlp.pipe(batch_texts, batch_size=200, n_process=1),
+                    batch_chunk_ids
+                ):
+                    triplets = []
+                    for sent in doc_nlp.sents:
+                        # SVO extraction
+                        for token in sent:
+                            if token.pos_ not in ("VERB", "AUX") or (token.pos_ == "AUX" and token.dep_ != "ROOT"):
+                                continue
+                            subjects = []
+                            objects = []
+                            is_passive = False
                             for child in token.children:
-                                if child.dep_ == "agent":
+                                if child.dep_ == "nsubj":
+                                    subjects.append(self._get_noun_phrase(child))
+                                elif child.dep_ == "nsubjpass":
+                                    subjects.append(self._get_noun_phrase(child))
+                                    is_passive = True
+                                elif child.dep_ in ("dobj", "attr"):
+                                    objects.append(self._get_noun_phrase(child))
+                                elif child.dep_ == "prep":
                                     for gc in child.children:
                                         if gc.dep_ == "pobj":
-                                            agent = self._get_noun_phrase(gc)
-                                            for s in subjects:
-                                                if agent and s and len(agent) > 1 and len(s) > 1:
-                                                    triplets.append({"head": agent, "relation": rel, "tail": s})
-                        else:
-                            for s in subjects:
-                                for o in objects:
-                                    if s and o and len(s) > 1 and len(o) > 1:
-                                        triplets.append({"head": s, "relation": rel, "tail": o})
+                                            objects.append(self._get_noun_phrase(gc))
+                            rel = token.lemma_
+                            if is_passive:
+                                for child in token.children:
+                                    if child.dep_ == "agent":
+                                        for gc in child.children:
+                                            if gc.dep_ == "pobj":
+                                                agent = self._get_noun_phrase(gc)
+                                                for s in subjects:
+                                                    if agent and s and len(agent) > 1 and len(s) > 1:
+                                                        triplets.append({"head": agent, "relation": rel, "tail": s})
+                            else:
+                                for s in subjects:
+                                    for o in objects:
+                                        if s and o and len(s) > 1 and len(o) > 1:
+                                            triplets.append({"head": s, "relation": rel, "tail": o})
 
-                    # Entity co-occurrence fallback
-                    sent_ents = [e for e in doc.ents if e.start >= sent.start and e.end <= sent.end]
-                    if len(sent_ents) >= 2:
-                        existing_pairs = {(t["head"].lower(), t["tail"].lower()) for t in triplets}
-                        for i in range(len(sent_ents)):
-                            for j in range(i + 1, len(sent_ents)):
-                                e1, e2 = sent_ents[i].text, sent_ents[j].text
-                                if (e1.lower(), e2.lower()) in existing_pairs or (e2.lower(), e1.lower()) in existing_pairs:
-                                    continue
-                                between = [t for t in sent if t.i > sent_ents[i].end - 1 and t.i < sent_ents[j].start and t.pos_ == "VERB"]
-                                r = between[0].lemma_ if between else "related to"
-                                triplets.append({"head": e1, "relation": r, "tail": e2})
+                        # Entity co-occurrence fallback
+                        sent_ents = [e for e in doc_nlp.ents if e.start >= sent.start and e.end <= sent.end]
+                        if len(sent_ents) >= 2:
+                            existing_pairs = {(t["head"].lower(), t["tail"].lower()) for t in triplets}
+                            for i in range(len(sent_ents)):
+                                for j in range(i + 1, len(sent_ents)):
+                                    e1, e2 = sent_ents[i].text, sent_ents[j].text
+                                    if (e1.lower(), e2.lower()) in existing_pairs or (e2.lower(), e1.lower()) in existing_pairs:
+                                        continue
+                                    between = [t for t in sent if t.i > sent_ents[i].end - 1 and t.i < sent_ents[j].start and t.pos_ == "VERB"]
+                                    r = between[0].lemma_ if between else "related to"
+                                    triplets.append({"head": e1, "relation": r, "tail": e2})
 
-                if not triplets:
-                    failed_chunks += 1
-                    continue
+                    if not triplets:
+                        failed_chunks += 1
+                        continue
 
-                for t in triplets:
-                    head = self._normalize_entity(t["head"])
-                    relation = t["relation"].lower().strip()
-                    tail = self._normalize_entity(t["tail"])
-                    if not self.graph.has_node(head):
-                        self.graph.add_node(head)
-                    if not self.graph.has_node(tail):
-                        self.graph.add_node(tail)
-                    self.graph.add_edge(head, tail, relation=relation, chunk_id=cid)
-                    self.triplet_chunks[(head, relation, tail)].append(cid)
-                    self.entity_index[head].add(t["head"])
-                    self.entity_index[tail].add(t["tail"])
-                    total_triplets += 1
+                    for t in triplets:
+                        head = self._normalize_entity(t["head"])
+                        relation = t["relation"].lower().strip()
+                        tail = self._normalize_entity(t["tail"])
+                        if not self.graph.has_node(head):
+                            self.graph.add_node(head)
+                        if not self.graph.has_node(tail):
+                            self.graph.add_node(tail)
+                        self.graph.add_edge(head, tail, relation=relation, chunk_id=cid)
+                        self.triplet_chunks[(head, relation, tail)].append(cid)
+                        self.entity_index[head].add(t["head"])
+                        self.entity_index[tail].add(t["tail"])
+                        total_triplets += 1
+
+                if triplet_progress is not None:
+                    triplet_progress.update(len(batch_texts))
+
+            for doc in tqdm(documents, desc="Chunking documents", disable=not show_progress):
+                total_docs += 1
+                chunks = chunk_text(doc["text"], CHUNK_SIZE, CHUNK_OVERLAP)
+                for i, chunk_text_content in enumerate(chunks):
+                    chunk_id = f"{doc['doc_id']}_chunk_{i}"
+                    self.chunks[chunk_id] = chunk_text_content
+                    total_chunks += 1
+                    text_buffer.append(chunk_text_content)
+                    chunk_id_buffer.append(chunk_id)
+                    if len(text_buffer) >= spacy_buffer_size:
+                        process_spacy_buffer()
+
+            process_spacy_buffer()
+            if triplet_progress is not None:
+                triplet_progress.close()
+
+            print(f"Created {total_chunks} chunks from {total_docs} documents")
 
         else:
+            # Step 1: Chunk all documents (LLM path still keeps explicit chunk records)
+            all_chunk_data = []
+            for doc in tqdm(documents, desc="Chunking documents", disable=not show_progress):
+                total_docs += 1
+                chunks = chunk_text(doc["text"], CHUNK_SIZE, CHUNK_OVERLAP)
+                for i, chunk_text_content in enumerate(chunks):
+                    chunk_id = f"{doc['doc_id']}_chunk_{i}"
+                    self.chunks[chunk_id] = chunk_text_content
+                    total_chunks += 1
+                    all_chunk_data.append({
+                        "chunk_id": chunk_id,
+                        "text": chunk_text_content,
+                        "doc_id": doc["doc_id"],
+                        "title": doc["title"]
+                    })
+
+            print(f"Created {total_chunks} chunks from {total_docs} documents")
+
             # ---- LLM extraction (slow, with caching) ----
             triplet_cache = {}
             _cache_path = Path(triplet_cache_path) if triplet_cache_path else None
@@ -917,7 +952,7 @@ class GraphRAG:
         print(f"Knowledge graph built: {self.graph.number_of_nodes()} entities, "
               f"{total_triplets} triplets, {self.graph.number_of_edges()} edges")
         if failed_chunks > 0:
-            print(f"  ({failed_chunks}/{len(all_chunk_data)} chunks yielded no triplets)")
+            print(f"  ({failed_chunks}/{total_chunks} chunks yielded no triplets)")
 
         # Step 3: Build entity descriptions (no LLM, fast)
         print("Building entity descriptions...")

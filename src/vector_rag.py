@@ -87,44 +87,74 @@ class VectorRAG:
         return all_embeddings
 
     def index_documents(self, documents: List[Dict[str, str]], show_progress: bool = True):
-        """Index documents: chunk → embed → store in ChromaDB."""
+        """Index documents with bounded memory: chunk -> embed -> store in small batches."""
         from tqdm import tqdm
 
-        all_chunks = []
-        all_ids = []
-        all_metadatas = []
+        # Keep buffers small so 10k+ sample runs fit on lower-RAM machines.
+        chunk_buffer_size = 1200
+        insert_batch_size = 400
+
+        chunk_buffer: List[str] = []
+        id_buffer: List[str] = []
+        metadata_buffer: List[Dict[str, Any]] = []
+
+        doc_count = 0
+        chunk_count = 0
+
+        chunk_progress = None
+        if show_progress:
+            chunk_progress = tqdm(desc="Indexing chunks", unit="chunk")
+
+        def flush_buffer():
+            nonlocal chunk_count
+            if not chunk_buffer:
+                return
+
+            embeddings = self._get_embeddings(chunk_buffer, show_progress=False)
+
+            for i in range(0, len(chunk_buffer), insert_batch_size):
+                end_idx = min(i + insert_batch_size, len(chunk_buffer))
+                self.collection.add(
+                    ids=id_buffer[i:end_idx],
+                    embeddings=embeddings[i:end_idx],
+                    documents=chunk_buffer[i:end_idx],
+                    metadatas=metadata_buffer[i:end_idx]
+                )
+
+            chunk_count += len(chunk_buffer)
+            if chunk_progress is not None:
+                chunk_progress.update(len(chunk_buffer))
+
+            chunk_buffer.clear()
+            id_buffer.clear()
+            metadata_buffer.clear()
 
         for doc in tqdm(documents, desc="Chunking documents", disable=not show_progress):
+            doc_count += 1
             chunks = chunk_text(doc["text"], CHUNK_SIZE, CHUNK_OVERLAP)
             for i, chunk in enumerate(chunks):
                 chunk_id = f"{doc['doc_id']}_chunk_{i}"
-                all_chunks.append(chunk)
-                all_ids.append(chunk_id)
-                all_metadatas.append({
+                chunk_buffer.append(chunk)
+                id_buffer.append(chunk_id)
+                metadata_buffer.append({
                     "doc_id": doc["doc_id"],
                     "title": doc["title"],
                     "chunk_index": i
                 })
 
-        if not all_chunks:
+                if len(chunk_buffer) >= chunk_buffer_size:
+                    flush_buffer()
+
+        flush_buffer()
+
+        if chunk_progress is not None:
+            chunk_progress.close()
+
+        if chunk_count == 0:
             print("No chunks to index")
             return
 
-        print(f"Generated {len(all_chunks)} chunks from {len(documents)} documents")
-
-        embeddings = self._get_embeddings(all_chunks, show_progress=show_progress)
-
-        batch_size = 5000
-        for i in tqdm(range(0, len(all_chunks), batch_size), desc="Inserting into ChromaDB", disable=not show_progress):
-            end_idx = min(i + batch_size, len(all_chunks))
-            self.collection.add(
-                ids=all_ids[i:end_idx],
-                embeddings=embeddings[i:end_idx],
-                documents=all_chunks[i:end_idx],
-                metadatas=all_metadatas[i:end_idx]
-            )
-
-        print(f"Indexed {len(all_chunks)} chunks from {len(documents)} documents")
+        print(f"Indexed {chunk_count} chunks from {doc_count} documents")
 
     def retrieve(
         self,
