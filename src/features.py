@@ -205,6 +205,103 @@ class FeatureExtractor:
         """Get total feature dimension."""
         return self.embedding_dim + 15
 
+    @staticmethod
+    def get_feature_subsets(embedding_dim: int = 384) -> Dict[str, Tuple[int, int]]:
+        """
+        Get named feature subsets as (start_idx, end_idx) slices.
+
+        Args:
+            embedding_dim: Dimension of the query embedding.
+
+        Returns:
+            Dict mapping subset name to (start, end) index tuple.
+        """
+        e = embedding_dim
+        return {
+            "embedding": (0, e),
+            "complexity": (e, e + 10),
+            "syntactic": (e + 10, e + 15),
+            "embedding+complexity": (0, e + 10),
+            "embedding+syntactic": None,  # Non-contiguous, handled specially
+            "complexity+syntactic": (e, e + 15),
+            "all": (0, e + 15),
+        }
+
+    @staticmethod
+    def extract_feature_subset(
+        features: np.ndarray,
+        subset_name: str,
+        embedding_dim: int = 384
+    ) -> np.ndarray:
+        """
+        Extract a named feature subset from the full feature matrix.
+
+        Args:
+            features: Full feature matrix of shape (n, embedding_dim + 15).
+            subset_name: One of 'embedding', 'complexity', 'syntactic',
+                         'embedding+complexity', 'embedding+syntactic',
+                         'complexity+syntactic', 'all'.
+            embedding_dim: Dimension of the query embedding.
+
+        Returns:
+            Feature subset matrix.
+        """
+        e = embedding_dim
+        if subset_name == "embedding":
+            return features[:, :e]
+        elif subset_name == "complexity":
+            return features[:, e:e+10]
+        elif subset_name == "syntactic":
+            return features[:, e+10:e+15]
+        elif subset_name == "embedding+complexity":
+            return features[:, :e+10]
+        elif subset_name == "embedding+syntactic":
+            return np.concatenate([features[:, :e], features[:, e+10:e+15]], axis=1)
+        elif subset_name == "complexity+syntactic":
+            return features[:, e:e+15]
+        elif subset_name == "all":
+            return features
+        else:
+            raise ValueError(f"Unknown subset: {subset_name}")
+
+
+def build_binary_labels_from_npy(
+    labels_npy_path: str,
+    output_path: str = None,
+) -> np.ndarray:
+    """
+    Remap 3-class labels to binary.
+
+    Mapping:
+        0 (VECTOR) -> 0 (VECTOR_SUFFICIENT)
+        1 (GRAPH)  -> 1 (GRAPH_NEEDED)
+        2 (HYBRID) -> 1 (GRAPH_NEEDED)
+
+    Args:
+        labels_npy_path: Path to existing router_training_labels.npy
+        output_path: Where to save binary labels. If None, derived from input path.
+
+    Returns:
+        Binary labels array.
+    """
+    labels = np.load(labels_npy_path)
+    binary_labels = np.where(labels == 0, 0, 1).astype(np.int64)
+
+    if output_path is None:
+        p = Path(labels_npy_path)
+        output_path = str(p.parent / p.name.replace("_labels", "_binary_labels"))
+
+    np.save(output_path, binary_labels)
+
+    unique, counts = np.unique(binary_labels, return_counts=True)
+    names = ["VECTOR_SUFFICIENT", "GRAPH_NEEDED"]
+    print(f"Binary labels saved to: {output_path}")
+    print(f"  Shape: {binary_labels.shape}")
+    for u, c in zip(unique, counts):
+        print(f"  {names[u]}: {c} ({100*c/len(binary_labels):.1f}%)")
+
+    return binary_labels
+
 
 def build_training_dataset(
     labels_file: str = "training_labels.json",

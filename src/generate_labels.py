@@ -85,6 +85,55 @@ def determine_label(
     return LABEL_VECTOR if vector_f1 >= graph_f1 else LABEL_GRAPH
 
 
+# Binary labeling constants
+LABEL_VECTOR_SUFFICIENT = 0
+LABEL_GRAPH_NEEDED = 1
+
+BINARY_LABEL_NAMES = {
+    LABEL_VECTOR_SUFFICIENT: "VECTOR_SUFFICIENT",
+    LABEL_GRAPH_NEEDED: "GRAPH_NEEDED",
+    LABEL_UNSURE: "UNSURE"
+}
+
+
+def determine_label_binary(
+    vector_f1: float,
+    graph_f1: float,
+    hybrid_f1: float = 0.0,
+    margin: float = 0.05
+) -> int:
+    """
+    Binary labeling: VECTOR_SUFFICIENT vs GRAPH_NEEDED.
+
+    Simplifies the 3-class problem into a binary decision, addressing the
+    severe class imbalance of the original formulation.
+
+    GRAPH_NEEDED when graph retrieval provides meaningfully better results.
+    VECTOR_SUFFICIENT when vector retrieval is good enough (cheaper/faster).
+
+    Args:
+        vector_f1: F1 score from Vector RAG
+        graph_f1: F1 score from GraphRAG
+        hybrid_f1: F1 score from Hybrid (used only for unsure detection)
+        margin: How much better graph must be to warrant the extra cost.
+
+    Returns:
+        LABEL_VECTOR_SUFFICIENT (0), LABEL_GRAPH_NEEDED (1), or LABEL_UNSURE (-1)
+    """
+    best_all = max(vector_f1, graph_f1, hybrid_f1)
+
+    # If everything fails, mark as UNSURE
+    if best_all <= 0:
+        return LABEL_UNSURE
+
+    # Graph is needed when it's meaningfully better than vector
+    if graph_f1 > vector_f1 + margin:
+        return LABEL_GRAPH_NEEDED
+
+    # Otherwise vector is sufficient (cheaper, faster)
+    return LABEL_VECTOR_SUFFICIENT
+
+
 def generate_labels(
     num_samples: int = 2500,
     output_file: str = "training_labels.json",

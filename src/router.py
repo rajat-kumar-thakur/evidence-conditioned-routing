@@ -22,7 +22,7 @@ from tqdm import tqdm
 
 from .config import (
     PROCESSED_DATA_DIR, EXPERIMENTS_DIR,
-    ROUTER_HIDDEN_DIMS, NUM_CLASSES,
+    ROUTER_HIDDEN_DIMS, NUM_CLASSES, NUM_CLASSES_BINARY, BINARY_LABEL_NAMES,
     BATCH_SIZE, LEARNING_RATE, NUM_EPOCHS, EARLY_STOPPING_PATIENCE
 )
 from .features import FeatureExtractor
@@ -116,7 +116,14 @@ class AdaptiveRouter:
         patience: int = EARLY_STOPPING_PATIENCE,
         save_path: Optional[str] = None,
         balance: bool = False,
-        oversample: bool = False
+        oversample: bool = False,
+        use_smote: bool = False,
+        use_focal_loss: bool = False,
+        focal_gamma: float = 2.0,
+        seed: int = 42,
+        num_classes: int = NUM_CLASSES,
+        hidden_dims: list = None,
+        dropout: float = 0.4
     ) -> Dict[str, Any]:
         """
         Train the router model.
@@ -131,6 +138,14 @@ class AdaptiveRouter:
             patience: Early stopping patience
             save_path: Path to save best model
             balance: If True, downsample majority classes to match the smallest class
+            oversample: If True, duplicate minority samples to match majority
+            use_smote: If True, use SMOTE for synthetic minority oversampling
+            use_focal_loss: If True, use Focal Loss instead of CrossEntropyLoss
+            focal_gamma: Gamma parameter for Focal Loss
+            seed: Random seed for reproducibility
+            num_classes: Number of output classes
+            hidden_dims: Hidden layer dimensions (overrides config)
+            dropout: Dropout rate
 
         Returns:
             Training history dict
@@ -145,16 +160,24 @@ class AdaptiveRouter:
 
         print(f"Data shape: X={X.shape}, y={y.shape}")
 
+        n_classes = num_classes
+
+        # Update label names for binary classification
+        if n_classes == 2:
+            self.label_names = BINARY_LABEL_NAMES
+        else:
+            self.label_names = ["VECTOR", "GRAPH", "HYBRID"][:n_classes]
+
         # Balance classes by downsampling to smallest class count
         if balance:
-            class_counts_orig = np.bincount(y, minlength=NUM_CLASSES)
+            class_counts_orig = np.bincount(y, minlength=n_classes)
             min_count = int(min(c for c in class_counts_orig if c > 0))
             print(f"\nBalancing: downsampling all classes to {min_count} samples each")
             print(f"  Before: {dict(enumerate(class_counts_orig.tolist()))}")
 
             balanced_indices = []
-            rng = np.random.RandomState(42)
-            for cls in range(NUM_CLASSES):
+            rng = np.random.RandomState(seed)
+            for cls in range(n_classes):
                 cls_indices = np.where(y == cls)[0]
                 if len(cls_indices) > min_count:
                     cls_indices = rng.choice(cls_indices, min_count, replace=False)
@@ -163,26 +186,26 @@ class AdaptiveRouter:
             balanced_indices = np.array(sorted(balanced_indices))
             X = X[balanced_indices]
             y = y[balanced_indices]
-            print(f"  After: {dict(enumerate(np.bincount(y, minlength=NUM_CLASSES).tolist()))}")
+            print(f"  After: {dict(enumerate(np.bincount(y, minlength=n_classes).tolist()))}")
             print(f"  Total: {len(y)} samples (was {sum(class_counts_orig)})")
 
         # Split data (BEFORE oversampling so validation stays clean)
         X_train, X_val, y_train, y_val = train_test_split(
-            X, y, test_size=val_split, random_state=42, stratify=y
+            X, y, test_size=val_split, random_state=seed, stratify=y
         )
 
         print(f"Train: {len(X_train)}, Val: {len(X_val)}")
 
         # Oversample minority classes in training set to match majority
-        if oversample:
-            class_counts_train = np.bincount(y_train, minlength=NUM_CLASSES)
+        if oversample and not use_smote:
+            class_counts_train = np.bincount(y_train, minlength=n_classes)
             max_count = int(max(class_counts_train))
             print(f"\nOversampling training set to {max_count} per class")
             print(f"  Before: {dict(enumerate(class_counts_train.tolist()))}")
 
-            rng = np.random.RandomState(42)
+            rng = np.random.RandomState(seed)
             oversampled_X, oversampled_y = [], []
-            for cls in range(NUM_CLASSES):
+            for cls in range(n_classes):
                 cls_mask = y_train == cls
                 cls_X = X_train[cls_mask]
                 cls_count = len(cls_X)
@@ -203,8 +226,22 @@ class AdaptiveRouter:
             perm = rng.permutation(len(X_train))
             X_train = X_train[perm]
             y_train = y_train[perm]
-            print(f"  After: {dict(enumerate(np.bincount(y_train, minlength=NUM_CLASSES).tolist()))}")
+            print(f"  After: {dict(enumerate(np.bincount(y_train, minlength=n_classes).tolist()))}")
             print(f"  Train size: {len(X_train)} (val unchanged: {len(X_val)})")
+
+        # SMOTE: Synthetic Minority Over-sampling Technique
+        if use_smote:
+            try:
+                from imblearn.over_sampling import SMOTE
+                print(f"\nApplying SMOTE to training data...")
+                print(f"  Before: {dict(enumerate(np.bincount(y_train, minlength=n_classes).tolist()))}")
+                smote = SMOTE(random_state=seed)
+                X_train, y_train = smote.fit_resample(X_train, y_train)
+                print(f"  After:  {dict(enumerate(np.bincount(y_train, minlength=n_classes).tolist()))}")
+                print(f"  Train size: {len(X_train)} (val unchanged: {len(X_val)})")
+            except ImportError:
+                print("WARNING: imbalanced-learn not installed. Skipping SMOTE.")
+                print("  Install with: pip install imbalanced-learn")
 
         # Create dataloaders
         train_dataset = TensorDataset(
@@ -221,23 +258,33 @@ class AdaptiveRouter:
 
         # Initialize model
         input_dim = X.shape[1]
-        self.model = RouterMLP(input_dim=input_dim).to(self.device)
+        self.model = RouterMLP(
+            input_dim=input_dim,
+            hidden_dims=hidden_dims or ROUTER_HIDDEN_DIMS,
+            num_classes=n_classes,
+            dropout=dropout
+        ).to(self.device)
 
         print(f"\nModel architecture:")
         print(self.model)
         print(f"\nParameters: {sum(p.numel() for p in self.model.parameters()):,}")
 
         # Compute class weights for imbalanced data
-        class_counts = np.bincount(y_train, minlength=NUM_CLASSES)
+        class_counts = np.bincount(y_train, minlength=n_classes)
         if (class_counts == 0).any():
             print(f"WARNING: Some classes have zero samples in training split: {class_counts}")
         safe_counts = np.maximum(class_counts, 1)
-        class_weights = len(y_train) / (NUM_CLASSES * safe_counts + 1e-6)
+        class_weights = len(y_train) / (n_classes * safe_counts + 1e-6)
         class_weights = torch.FloatTensor(class_weights).to(self.device)
         print(f"\nClass weights: {class_weights.cpu().numpy()}")
 
-        # Training setup
-        criterion = nn.CrossEntropyLoss(weight=class_weights)
+        # Training setup — choose loss function
+        if use_focal_loss:
+            from .losses import FocalLoss
+            criterion = FocalLoss(alpha=class_weights, gamma=focal_gamma)
+            print(f"Using Focal Loss (gamma={focal_gamma})")
+        else:
+            criterion = nn.CrossEntropyLoss(weight=class_weights)
         optimizer = optim.AdamW(self.model.parameters(), lr=learning_rate, weight_decay=0.01)
         scheduler = optim.lr_scheduler.ReduceLROnPlateau(
             optimizer, mode='max', factor=0.5, patience=patience//2
@@ -347,6 +394,7 @@ class AdaptiveRouter:
         print("\n--- Training Set Results ---")
         train_eval = self.evaluate(X_train, y_train)
 
+        label_names_used = self.label_names[:n_classes]
         return {
             "history": history,
             "val_eval": eval_results,
@@ -355,7 +403,11 @@ class AdaptiveRouter:
             "train_size": len(X_train),
             "val_size": len(X_val),
             "input_dim": input_dim,
-            "train_label_dist": {self.label_names[i]: int(c) for i, c in enumerate(class_counts)},
+            "train_label_dist": {label_names_used[i]: int(c) for i, c in enumerate(class_counts)},
+            "seed": seed,
+            "use_smote": use_smote,
+            "use_focal_loss": use_focal_loss,
+            "focal_gamma": focal_gamma if use_focal_loss else None,
         }
 
     def evaluate(self, X: np.ndarray, y: np.ndarray) -> Dict[str, Any]:
@@ -427,8 +479,15 @@ class AdaptiveRouter:
         )
         print(f"Train: {len(X_train)}, Val: {len(X_val)}")
 
+        # Detect number of classes from data
+        n_classes = int(y.max()) + 1
+        if n_classes == 2:
+            self.label_names = BINARY_LABEL_NAMES
+        else:
+            self.label_names = ["VECTOR", "GRAPH", "HYBRID"][:n_classes]
+
         # Label distribution
-        class_counts = np.bincount(y_train, minlength=NUM_CLASSES)
+        class_counts = np.bincount(y_train, minlength=n_classes)
         print(f"Train distribution: { {self.label_names[i]: int(c) for i, c in enumerate(class_counts)} }")
 
         # Standardize features
@@ -437,7 +496,7 @@ class AdaptiveRouter:
         X_val_scaled = scaler.transform(X_val)
 
         # Sample weights for classifiers that don't support class_weight
-        weight_per_class = len(y_train) / (NUM_CLASSES * np.maximum(class_counts, 1))
+        weight_per_class = len(y_train) / (n_classes * np.maximum(class_counts, 1))
         sample_weights = np.array([weight_per_class[label] for label in y_train])
 
         # Define classifiers
@@ -620,11 +679,14 @@ class AdaptiveRouter:
 
     def save(self, path: str):
         """Save model to file."""
+        # Infer num_classes from the final linear layer's output dimension
+        last_linear = self.model.network[-1]
+        n_classes = last_linear.out_features
         save_dict = {
             "model_state": self.model.state_dict(),
             "input_dim": self.model.network[0].in_features,
             "hidden_dims": ROUTER_HIDDEN_DIMS,
-            "num_classes": NUM_CLASSES
+            "num_classes": n_classes
         }
         torch.save(save_dict, path)
         print(f"Model saved to {path}")
@@ -641,7 +703,15 @@ class AdaptiveRouter:
 
         self.model.load_state_dict(checkpoint["model_state"])
         self.model.eval()
-        print(f"Model loaded from {path}")
+
+        # Set label names based on num_classes
+        n_classes = checkpoint["num_classes"]
+        if n_classes == 2:
+            self.label_names = BINARY_LABEL_NAMES
+        else:
+            self.label_names = ["VECTOR", "GRAPH", "HYBRID"][:n_classes]
+
+        print(f"Model loaded from {path} (classes={n_classes}: {self.label_names})")
 
 
 def train_router(
@@ -650,7 +720,14 @@ def train_router(
     model_name: str = "router_model.pt",
     exp_dir: str = None,
     balance: bool = False,
-    oversample: bool = False
+    oversample: bool = False,
+    use_smote: bool = False,
+    use_focal_loss: bool = False,
+    focal_gamma: float = 2.0,
+    seed: int = 42,
+    num_classes: int = NUM_CLASSES,
+    hidden_dims: list = None,
+    dropout: float = 0.4
 ) -> AdaptiveRouter:
     """
     Convenience function to train router.
@@ -673,7 +750,14 @@ def train_router(
         labels_file=labels_file,
         save_path=str(model_path),
         balance=balance,
-        oversample=oversample
+        oversample=oversample,
+        use_smote=use_smote,
+        use_focal_loss=use_focal_loss,
+        focal_gamma=focal_gamma,
+        seed=seed,
+        num_classes=num_classes,
+        hidden_dims=hidden_dims,
+        dropout=dropout
     )
 
     history = train_output["history"]
@@ -681,7 +765,14 @@ def train_router(
     # Save training results with all metrics
     import json
     from datetime import datetime
-    results_path = base_dir / "training_results.json"
+
+    # Derive results filename from model name to avoid overwriting
+    _stem = Path(model_name).stem  # e.g. "router_model_smote"
+    _suffix = _stem.replace("router_model", "").strip("_")  # e.g. "smote"
+    if _suffix:
+        results_path = base_dir / f"training_results_{_suffix}.json"
+    else:
+        results_path = base_dir / "training_results.json"
     results = {
         "model_path": str(model_path),
         "trained_at": datetime.now().isoformat(),
@@ -695,16 +786,21 @@ def train_router(
         "class_weights": train_output["class_weights"],
         "train_label_distribution": train_output["train_label_dist"],
         "training_config": {
-            "hidden_dims": ROUTER_HIDDEN_DIMS,
-            "num_classes": NUM_CLASSES,
+            "hidden_dims": hidden_dims or ROUTER_HIDDEN_DIMS,
+            "num_classes": num_classes,
             "batch_size": BATCH_SIZE,
             "learning_rate": LEARNING_RATE,
             "max_epochs": NUM_EPOCHS,
             "early_stopping_patience": EARLY_STOPPING_PATIENCE,
             "optimizer": "AdamW",
             "weight_decay": 0.01,
-            "dropout": 0.2,
+            "dropout": dropout,
             "balance": balance,
+            "oversample": oversample,
+            "use_smote": use_smote,
+            "use_focal_loss": use_focal_loss,
+            "focal_gamma": focal_gamma if use_focal_loss else None,
+            "seed": seed,
         },
         "val_classification_report": train_output["val_eval"]["classification_report"],
         "val_confusion_matrix": train_output["val_eval"]["confusion_matrix"],
@@ -762,6 +858,137 @@ def train_sklearn_router(
     return router
 
 
+def train_binary_router(
+    features_file: str = "router_training_features.npy",
+    labels_file: str = "router_binary_labels.npy",
+    model_name: str = "router_binary.pt",
+    exp_dir: str = None,
+    use_smote: bool = False,
+    use_focal_loss: bool = False,
+    focal_gamma: float = 2.0,
+    seed: int = 42,
+    hidden_dims: list = None,
+    dropout: float = 0.4,
+) -> AdaptiveRouter:
+    """Train binary classification router (VECTOR_SUFFICIENT vs GRAPH_NEEDED)."""
+    return train_router(
+        features_file=features_file,
+        labels_file=labels_file,
+        model_name=model_name,
+        exp_dir=exp_dir,
+        use_smote=use_smote,
+        use_focal_loss=use_focal_loss,
+        focal_gamma=focal_gamma,
+        seed=seed,
+        num_classes=NUM_CLASSES_BINARY,
+        hidden_dims=hidden_dims,
+        dropout=dropout,
+    )
+
+
+def evaluate_threshold_sweep(
+    model_path: str,
+    features_file: str,
+    labels_file: str,
+    thresholds: list = None,
+    exp_dir: str = None,
+) -> dict:
+    """
+    Evaluate a trained binary router at multiple probability thresholds.
+
+    Instead of argmax (threshold=0.5), sweep thresholds on p(GRAPH_NEEDED)
+    to find the best operating point. This gives a regression-like
+    cost-accuracy tradeoff.
+
+    Args:
+        model_path: Path to trained binary router (.pt file).
+        features_file: Path to features .npy.
+        labels_file: Path to binary labels .npy.
+        thresholds: List of thresholds to evaluate.
+        exp_dir: Experiment directory for saving results.
+
+    Returns:
+        Dict with per-threshold metrics and best threshold.
+    """
+    import torch
+    from sklearn.metrics import classification_report, accuracy_score, f1_score
+
+    if thresholds is None:
+        thresholds = [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]
+
+    # Load model
+    router = AdaptiveRouter()
+    router.load(model_path)
+
+    # Load data
+    features = np.load(features_file)
+    labels = np.load(labels_file)
+
+    # Split same way as training (use same seed)
+    from sklearn.model_selection import train_test_split
+    _, X_val, _, y_val = train_test_split(
+        features, labels, test_size=0.2, random_state=42, stratify=labels
+    )
+
+    # Get probabilities for validation set
+    X_tensor = torch.FloatTensor(X_val).to(router.device)
+    router.model.eval()
+    with torch.no_grad():
+        logits = router.model(X_tensor)
+        probs = torch.softmax(logits, dim=1).cpu().numpy()
+
+    # p(GRAPH_NEEDED) = probs[:, 1]
+    p_graph = probs[:, 1]
+
+    results = []
+    for t in thresholds:
+        preds = (p_graph >= t).astype(int)
+        acc = accuracy_score(y_val, preds)
+        macro_f1 = f1_score(y_val, preds, average="macro")
+        per_class = f1_score(y_val, preds, average=None)
+        graph_pct = preds.mean()
+
+        results.append({
+            "threshold": t,
+            "accuracy": float(acc),
+            "macro_f1": float(macro_f1),
+            "vec_suf_f1": float(per_class[0]) if len(per_class) > 0 else 0,
+            "grp_nd_f1": float(per_class[1]) if len(per_class) > 1 else 0,
+            "pct_routed_graph": float(graph_pct),
+        })
+
+    # Find best threshold by macro F1
+    best = max(results, key=lambda r: r["macro_f1"])
+
+    print(f"\n{'='*70}")
+    print(f"  THRESHOLD SWEEP — Binary Router")
+    print(f"{'='*70}")
+    header = f"{'Threshold':>10} {'Accuracy':>9} {'Macro F1':>9} {'VecSuf F1':>10} {'GrpNd F1':>9} {'%Graph':>7}"
+    print(header)
+    print("-" * len(header))
+    for r in results:
+        marker = " <-- best" if r["threshold"] == best["threshold"] else ""
+        print(f"{r['threshold']:>10.2f} {r['accuracy']:>9.4f} {r['macro_f1']:>9.4f} "
+              f"{r['vec_suf_f1']:>10.4f} {r['grp_nd_f1']:>9.4f} {r['pct_routed_graph']:>7.1%}{marker}")
+
+    output = {
+        "thresholds": results,
+        "best_threshold": best["threshold"],
+        "best_macro_f1": best["macro_f1"],
+    }
+
+    if exp_dir:
+        import json
+        save_dir = EXPERIMENTS_DIR / exp_dir
+        save_dir.mkdir(parents=True, exist_ok=True)
+        save_path = save_dir / "threshold_sweep.json"
+        with open(save_path, 'w') as f:
+            json.dump(output, f, indent=2)
+        print(f"\nThreshold sweep saved to: {save_path}")
+
+    return output
+
+
 def compare_experiments(exp_dir: str):
     """
     Read all results_*.json files from exp_dir and print a comparison table.
@@ -783,37 +1010,65 @@ def compare_experiments(exp_dir: str):
             data = json.load(f)
         method = data.get("method", p.stem.replace("results_", ""))
         per_class = data.get("val_per_class", {})
-        rows.append({
+        # Detect binary vs 3-class from per_class keys
+        is_binary_sklearn = "VECTOR_SUFFICIENT" in per_class
+        row = {
             "method": method,
             "val_acc": data.get("val_accuracy", 0),
             "val_macro_f1": data.get("val_macro_f1", 0),
             "train_acc": data.get("train_accuracy", 0),
-            "vector_f1": per_class.get("VECTOR", {}).get("f1", 0),
-            "graph_f1": per_class.get("GRAPH", {}).get("f1", 0),
-            "hybrid_f1": per_class.get("HYBRID", {}).get("f1", 0),
-        })
+        }
+        if is_binary_sklearn:
+            row["vec_suf_f1"] = per_class.get("VECTOR_SUFFICIENT", {}).get("f1", 0)
+            row["grp_nd_f1"] = per_class.get("GRAPH_NEEDED", {}).get("f1", 0)
+            row["vector_f1"] = row["vec_suf_f1"]
+            row["graph_f1"] = row["grp_nd_f1"]
+            row["hybrid_f1"] = 0
+        else:
+            row["vector_f1"] = per_class.get("VECTOR", {}).get("f1", 0)
+            row["graph_f1"] = per_class.get("GRAPH", {}).get("f1", 0)
+            row["hybrid_f1"] = per_class.get("HYBRID", {}).get("f1", 0)
+        rows.append(row)
 
-    # MLP results: training_results.json
-    mlp_path = base_dir / "training_results.json"
-    if mlp_path.exists():
+    # MLP results: training_results*.json (one per variant)
+    for mlp_path in sorted(base_dir.glob("training_results*.json")):
         with open(mlp_path) as f:
             data = json.load(f)
         val_report = data.get("val_classification_report", {})
         cfg = data.get("training_config", {})
-        balance_tag = ""
+
+        # Build descriptive method name from config
+        tags = []
+        if cfg.get("use_smote"):
+            tags.append("SMOTE")
+        if cfg.get("use_focal_loss"):
+            tags.append("Focal")
         if cfg.get("balance"):
-            balance_tag = " (balanced)"
-        elif cfg.get("oversample"):
-            balance_tag = " (oversample)"
-        rows.append({
-            "method": f"MLP{balance_tag}",
+            tags.append("balanced")
+        if cfg.get("oversample"):
+            tags.append("oversample")
+        variant = "+".join(tags) if tags else "standard"
+        n_classes = cfg.get("num_classes", 3)
+        prefix = "MLP" if n_classes == 3 else "MLP-Binary"
+        method_name = f"{prefix} ({variant})"
+
+        row = {
+            "method": method_name,
             "val_acc": data.get("best_val_acc", 0),
             "val_macro_f1": val_report.get("macro avg", {}).get("f1-score", 0),
             "train_acc": data.get("train_classification_report", {}).get("accuracy", 0),
-            "vector_f1": val_report.get("VECTOR", {}).get("f1-score", 0),
-            "graph_f1": val_report.get("GRAPH", {}).get("f1-score", 0),
-            "hybrid_f1": val_report.get("HYBRID", {}).get("f1-score", 0),
-        })
+        }
+        if n_classes == 2:
+            row["vec_suf_f1"] = val_report.get("VECTOR_SUFFICIENT", {}).get("f1-score", 0)
+            row["grp_nd_f1"] = val_report.get("GRAPH_NEEDED", {}).get("f1-score", 0)
+            row["vector_f1"] = row["vec_suf_f1"]
+            row["graph_f1"] = row["grp_nd_f1"]
+            row["hybrid_f1"] = 0
+        else:
+            row["vector_f1"] = val_report.get("VECTOR", {}).get("f1-score", 0)
+            row["graph_f1"] = val_report.get("GRAPH", {}).get("f1-score", 0)
+            row["hybrid_f1"] = val_report.get("HYBRID", {}).get("f1-score", 0)
+        rows.append(row)
 
     if not rows:
         print("No results found. Run --sklearn or --train first.")
@@ -822,13 +1077,23 @@ def compare_experiments(exp_dir: str):
     # Sort by macro F1 descending
     rows.sort(key=lambda r: r["val_macro_f1"], reverse=True)
 
+    # Detect if any binary results are present
+    has_binary = any("Binary" in r.get("method", "") or r.get("vec_suf_f1", 0) > 0 for r in rows)
+
     # Print table
-    header = f"{'Method':<25} {'Val Acc':>8} {'Macro F1':>9} {'Train Acc':>10} {'Vec F1':>7} {'Grp F1':>7} {'Hyb F1':>7}"
+    if has_binary:
+        header = f"{'Method':<30} {'Val Acc':>8} {'Macro F1':>9} {'Train Acc':>10} {'VecSuf F1':>9} {'GrpNd F1':>9}"
+    else:
+        header = f"{'Method':<30} {'Val Acc':>8} {'Macro F1':>9} {'Train Acc':>10} {'Vec F1':>7} {'Grp F1':>7} {'Hyb F1':>7}"
     print(f"\n{header}")
     print("-" * len(header))
     for r in rows:
-        print(f"{r['method']:<25} {r['val_acc']:>8.4f} {r['val_macro_f1']:>9.4f} {r['train_acc']:>10.4f} "
-              f"{r['vector_f1']:>7.3f} {r['graph_f1']:>7.3f} {r['hybrid_f1']:>7.3f}")
+        if has_binary:
+            print(f"{r['method']:<30} {r['val_acc']:>8.4f} {r['val_macro_f1']:>9.4f} {r['train_acc']:>10.4f} "
+                  f"{r.get('vec_suf_f1', r.get('vector_f1', 0)):>9.3f} {r.get('grp_nd_f1', r.get('graph_f1', 0)):>9.3f}")
+        else:
+            print(f"{r['method']:<30} {r['val_acc']:>8.4f} {r['val_macro_f1']:>9.4f} {r['train_acc']:>10.4f} "
+                  f"{r['vector_f1']:>7.3f} {r['graph_f1']:>7.3f} {r['hybrid_f1']:>7.3f}")
 
     print(f"\n{'='*80}")
     best = rows[0]
@@ -854,6 +1119,12 @@ if __name__ == "__main__":
     parser.add_argument("--exp-dir", type=str, default=None, help="Experiment subdirectory under experiments/ (e.g. '5k')")
     parser.add_argument("--balance", action="store_true", help="Downsample majority classes to match smallest class count")
     parser.add_argument("--oversample", action="store_true", help="Oversample minority classes to match largest class count")
+    parser.add_argument("--smote", action="store_true", help="Use SMOTE for synthetic minority oversampling")
+    parser.add_argument("--focal-loss", action="store_true", help="Use Focal Loss instead of CrossEntropyLoss")
+    parser.add_argument("--focal-gamma", type=float, default=2.0, help="Gamma for focal loss")
+    parser.add_argument("--seed", type=int, default=42, help="Random seed")
+    parser.add_argument("--num-classes", type=int, default=NUM_CLASSES, help="Number of output classes")
+    parser.add_argument("--dropout", type=float, default=0.4, help="Dropout rate")
 
     args = parser.parse_args()
 
@@ -883,7 +1154,10 @@ if __name__ == "__main__":
             labels_file = str(EXPERIMENTS_DIR / exp_dir / labels_file)
         router = train_router(model_name=args.model, exp_dir=exp_dir,
                               features_file=features_file, labels_file=labels_file,
-                              balance=args.balance, oversample=args.oversample)
+                              balance=args.balance, oversample=args.oversample,
+                              use_smote=args.smote, use_focal_loss=args.focal_loss,
+                              focal_gamma=args.focal_gamma, seed=args.seed,
+                              num_classes=args.num_classes, dropout=args.dropout)
     elif args.test:
         model_path = EXPERIMENTS_DIR / "checkpoints" / args.model
         router = AdaptiveRouter(str(model_path))
