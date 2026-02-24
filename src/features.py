@@ -206,26 +206,43 @@ class FeatureExtractor:
         return self.embedding_dim + 15
 
     @staticmethod
-    def get_feature_subsets(embedding_dim: int = 384) -> Dict[str, Tuple[int, int]]:
+    def get_feature_subsets(embedding_dim: int = 384, has_retrieval: bool = False) -> Dict[str, Tuple[int, int]]:
         """
         Get named feature subsets as (start_idx, end_idx) slices.
 
         Args:
             embedding_dim: Dimension of the query embedding.
+            has_retrieval: Whether features include 10d retrieval probe features.
 
         Returns:
             Dict mapping subset name to (start, end) index tuple.
+            None values indicate non-contiguous subsets handled specially.
         """
         e = embedding_dim
-        return {
+        subsets = {
             "embedding": (0, e),
             "complexity": (e, e + 10),
             "syntactic": (e + 10, e + 15),
             "embedding+complexity": (0, e + 10),
             "embedding+syntactic": None,  # Non-contiguous, handled specially
             "complexity+syntactic": (e, e + 15),
-            "all": (0, e + 15),
+            "all_query": (0, e + 15),
         }
+
+        if has_retrieval:
+            subsets.update({
+                "retrieval": (e + 15, e + 25),
+                "retrieval_vector": (e + 15, e + 20),
+                "retrieval_graph": (e + 20, e + 23),
+                "retrieval_comparative": (e + 23, e + 25),
+                "embedding+retrieval": None,  # Non-contiguous
+                "complexity+syntactic+retrieval": None,  # Non-contiguous
+                "all": (0, e + 25),
+            })
+        else:
+            subsets["all"] = (0, e + 15)
+
+        return subsets
 
     @staticmethod
     def extract_feature_subset(
@@ -236,17 +253,23 @@ class FeatureExtractor:
         """
         Extract a named feature subset from the full feature matrix.
 
+        Supports both 399d (query-only) and 409d (augmented with retrieval)
+        feature matrices. Retrieval subsets are only available when
+        features.shape[1] > embedding_dim + 15.
+
         Args:
-            features: Full feature matrix of shape (n, embedding_dim + 15).
-            subset_name: One of 'embedding', 'complexity', 'syntactic',
-                         'embedding+complexity', 'embedding+syntactic',
-                         'complexity+syntactic', 'all'.
+            features: Feature matrix of shape (n, 399) or (n, 409).
+            subset_name: Subset name (see get_feature_subsets()).
             embedding_dim: Dimension of the query embedding.
 
         Returns:
             Feature subset matrix.
         """
         e = embedding_dim
+        total_dim = features.shape[1]
+        has_retrieval = total_dim > e + 15
+
+        # Original query-only subsets (always available)
         if subset_name == "embedding":
             return features[:, :e]
         elif subset_name == "complexity":
@@ -259,10 +282,32 @@ class FeatureExtractor:
             return np.concatenate([features[:, :e], features[:, e+10:e+15]], axis=1)
         elif subset_name == "complexity+syntactic":
             return features[:, e:e+15]
+        elif subset_name == "all_query":
+            return features[:, :e+15]
+
+        # Retrieval subsets (only when augmented)
+        elif subset_name == "retrieval" and has_retrieval:
+            return features[:, e+15:e+25]
+        elif subset_name == "retrieval_vector" and has_retrieval:
+            return features[:, e+15:e+20]
+        elif subset_name == "retrieval_graph" and has_retrieval:
+            return features[:, e+20:e+23]
+        elif subset_name == "retrieval_comparative" and has_retrieval:
+            return features[:, e+23:e+25]
+        elif subset_name == "embedding+retrieval" and has_retrieval:
+            return np.concatenate([features[:, :e], features[:, e+15:e+25]], axis=1)
+        elif subset_name == "complexity+syntactic+retrieval" and has_retrieval:
+            return np.concatenate([features[:, e:e+15], features[:, e+15:e+25]], axis=1)
+
+        # "all" returns the full matrix regardless of width
         elif subset_name == "all":
             return features
+
         else:
-            raise ValueError(f"Unknown subset: {subset_name}")
+            raise ValueError(
+                f"Unknown subset: {subset_name} "
+                f"(has_retrieval={has_retrieval}, dim={total_dim})"
+            )
 
 
 def build_binary_labels_from_npy(

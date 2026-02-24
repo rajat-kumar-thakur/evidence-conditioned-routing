@@ -297,11 +297,96 @@ def phase_5_figures():
     generate_all_figures()
 
 
+def phase_6_augmented_training():
+    """Phase 6: Train routers on augmented (query + retrieval) features."""
+    print("\n" + "=" * 70)
+    print("  PHASE 6: Augmented Router Training (409d features)")
+    print("=" * 70)
+
+    from src.config import EXPERIMENTS_DIR
+    from src.features import build_binary_labels_from_npy
+    from src.router import (
+        train_binary_router, train_sklearn_router,
+        evaluate_threshold_sweep, compare_experiments,
+    )
+    from src.ablation_features import run_feature_ablation
+
+    for exp_dir in ["5k_augmented", "10k_augmented", "15k_augmented"]:
+        features_path = EXPERIMENTS_DIR / exp_dir / "router_training_features.npy"
+        labels_path = EXPERIMENTS_DIR / exp_dir / "router_training_labels.npy"
+
+        if not features_path.exists():
+            print(f"\n  Skipping {exp_dir}: no features found at {features_path}")
+            print(f"  Run scripts/extract_retrieval_features.py first.")
+            continue
+
+        print(f"\n{'='*50}")
+        print(f"  Training augmented routers for {exp_dir}")
+        print(f"{'='*50}")
+
+        # Generate binary labels from 3-class labels
+        binary_labels_path = EXPERIMENTS_DIR / exp_dir / "router_binary_labels.npy"
+        build_binary_labels_from_npy(str(labels_path), str(binary_labels_path))
+
+        # Train all binary MLP variants
+        for variant, kwargs in [
+            ("standard", {}),
+            ("smote", {"use_smote": True}),
+            ("focal", {"use_focal_loss": True, "focal_gamma": 2.0}),
+            ("smote_focal", {"use_smote": True, "use_focal_loss": True, "focal_gamma": 2.0}),
+        ]:
+            model_name = f"router_binary{'_' + variant if variant != 'standard' else ''}.pt"
+            print(f"\n--- Binary MLP ({variant}) ---")
+            train_binary_router(
+                features_file=str(features_path),
+                labels_file=str(binary_labels_path),
+                model_name=model_name,
+                exp_dir=exp_dir,
+                **kwargs,
+            )
+
+        # Sklearn classifiers
+        print("\n--- Binary Sklearn Classifiers ---")
+        train_sklearn_router(
+            features_file=str(features_path),
+            labels_file=str(binary_labels_path),
+            exp_dir=exp_dir,
+        )
+
+        # Threshold sweep on best binary model
+        for candidate in [
+            "router_binary_smote_focal.pt",
+            "router_binary_smote.pt",
+            "router_binary.pt",
+        ]:
+            model_path = EXPERIMENTS_DIR / exp_dir / candidate
+            if model_path.exists():
+                print(f"\n--- Threshold Sweep ({candidate}) ---")
+                evaluate_threshold_sweep(
+                    model_path=str(model_path),
+                    features_file=str(features_path),
+                    labels_file=str(binary_labels_path),
+                    exp_dir=exp_dir,
+                )
+                break
+
+        # Feature ablation (auto-detects augmented subsets from 409d)
+        print("\n--- Feature Ablation (Augmented) ---")
+        run_feature_ablation(
+            features_file=str(features_path),
+            labels_file=str(binary_labels_path),
+            exp_dir=exp_dir,
+            num_classes=2,
+        )
+
+        compare_experiments(exp_dir)
+
+
 def main():
     parser = argparse.ArgumentParser(description="AdaptiveRAG Master Experiment Runner")
     parser.add_argument("--phase", type=str,
-                        choices=["1", "2", "2b", "3", "4", "5"],
-                        help="Run a specific phase (use '2b' for binary training)")
+                        choices=["1", "2", "2b", "3", "4", "5", "6"],
+                        help="Run a specific phase (use '2b' for binary, '6' for augmented)")
     parser.add_argument("--all", action="store_true", help="Run all phases")
 
     args = parser.parse_args()
@@ -313,6 +398,7 @@ def main():
         phase_3_ablations()
         phase_4_evaluation()
         phase_5_figures()
+        phase_6_augmented_training()
     elif args.phase == "1":
         phase_1_labels_and_features()
     elif args.phase == "2":
@@ -325,6 +411,8 @@ def main():
         phase_4_evaluation()
     elif args.phase == "5":
         phase_5_figures()
+    elif args.phase == "6":
+        phase_6_augmented_training()
     else:
         parser.print_help()
 

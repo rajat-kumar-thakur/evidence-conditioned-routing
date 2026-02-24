@@ -1,0 +1,141 @@
+{
+  "experiment_at": "2026-02-24T15:01:00.455444",
+  "seed": 42,
+  "config": {
+    "use_smote": false,
+    "use_focal_loss": false,
+    "num_classes": 2
+  },
+  "results": {
+    "embedding": {
+      "feature_dim": 384,
+      "val_accuracy": 0.661744966442953,
+      "macro_f1": 0.5517876924252263,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.7737881508078994,
+        "GRAPH_NEEDED": 0.32978723404255317
+      },
+      "epochs_trained": 48
+    },
+    "complexity": {
+      "feature_dim": 10,
+      "val_accuracy": 0.5892617449664429,
+      "macro_f1": 0.523370465151287,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.700587084148728,
+        "GRAPH_NEEDED": 0.34615384615384615
+      },
+      "epochs_trained": 21
+    },
+    "syntactic": {
+      "feature_dim": 5,
+      "val_accuracy": 0.748993288590604,
+      "macro_f1": 0.4711397931099933,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.8544747081712062,
+        "GRAPH_NEEDED": 0.08780487804878048
+      },
+      "epochs_trained": 12
+    },
+    "retrieval": {
+      "feature_dim": 10,
+      "val_accuracy": 0.6483221476510067,
+      "macro_f1": 0.5323491077760527,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.7652329749103942,
+        "GRAPH_NEEDED": 0.2994652406417112
+      },
+      "epochs_trained": 21
+    },
+    "retrieval_vector": {
+      "feature_dim": 5,
+      "val_accuracy": 0.5771812080536913,
+      "macro_f1": 0.5143325448415876,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.6890424481737414,
+        "GRAPH_NEEDED": 0.33962264150943394
+      },
+      "epochs_trained": 15
+    },
+    "retrieval_graph": {
+      "feature_dim": 3,
+      "val_accuracy": 0.8067114093959732,
+      "macro_f1": 0.44650817236255574,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.8930163447251115,
+        "GRAPH_NEEDED": 0.0
+      },
+      "epochs_trained": 11
+    },
+    "embedding+complexity": {
+      "feature_dim": 394,
+      "val_accuracy": 0.6657718120805369,
+      "macro_f1": 0.5563408071748879,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.7766816143497758,
+        "GRAPH_NEEDED": 0.336
+      },
+      "epochs_trained": 33
+    },
+    "embedding+syntactic": {
+      "feature_dim": 389,
+      "val_accuracy": 0.6684563758389261,
+      "macro_f1": 0.5629813640994706,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.7776777677767777,
+        "GRAPH_NEEDED": 0.3482849604221636
+      },
+      "epochs_trained": 44
+    },
+    "complexity+syntactic": {
+      "feature_dim": 15,
+      "val_accuracy": 0.7355704697986577,
+      "macro_f1": 0.5368450617108631,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.8402270884022709,
+        "GRAPH_NEEDED": 0.23346303501945526
+      },
+      "epochs_trained": 12
+    },
+    "embedding+retrieval": {
+      "feature_dim": 394,
+      "val_accuracy": 0.7100671140939597,
+      "macro_f1": 0.5682271878421019,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.8156996587030717,
+        "GRAPH_NEEDED": 0.32075471698113206
+      },
+      "epochs_trained": 25
+    },
+    "complexity+syntactic+retrieval": {
+      "feature_dim": 25,
+      "val_accuracy": 0.6859060402684564,
+      "macro_f1": 0.4990517241379311,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.805,
+        "GRAPH_NEEDED": 0.19310344827586207
+      },
+      "epochs_trained": 11
+    },
+    "all_query": {
+      "feature_dim": 399,
+      "val_accuracy": 0.6268456375838927,
+      "macro_f1": 0.5264715027802166,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.7444852941176471,
+        "GRAPH_NEEDED": 0.30845771144278605
+      },
+      "epochs_trained": 15
+    },
+    "all": {
+      "feature_dim": 409,
+      "val_accuracy": 0.6845637583892618,
+      "macro_f1": 0.5856497423845464,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.78809738503156,
+        "GRAPH_NEEDED": 0.38320209973753283
+      },
+      "epochs_trained": 50
+    }
+  }
+}

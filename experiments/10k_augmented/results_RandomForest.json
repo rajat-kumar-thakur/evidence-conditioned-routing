@@ -1,0 +1,84 @@
+{
+  "method": "RandomForest",
+  "val_accuracy": 0.791268758526603,
+  "val_macro_f1": 0.44173648134044174,
+  "train_accuracy": 1.0,
+  "val_per_class": {
+    "VECTOR_SUFFICIENT": {
+      "precision": 0.791268758526603,
+      "recall": 1.0,
+      "f1": 0.8834729626808835,
+      "support": 1160.0
+    },
+    "GRAPH_NEEDED": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 306.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      1160,
+      0
+    ],
+    [
+      306,
+      0
+    ]
+  ],
+  "val_report_full": {
+    "VECTOR_SUFFICIENT": {
+      "precision": 0.791268758526603,
+      "recall": 1.0,
+      "f1-score": 0.8834729626808835,
+      "support": 1160.0
+    },
+    "GRAPH_NEEDED": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 306.0
+    },
+    "accuracy": 0.791268758526603,
+    "macro avg": {
+      "precision": 0.3956343792633015,
+      "recall": 0.5,
+      "f1-score": 0.44173648134044174,
+      "support": 1466.0
+    },
+    "weighted avg": {
+      "precision": 0.6261062482202315,
+      "recall": 0.791268758526603,
+      "f1-score": 0.6990645543723225,
+      "support": 1466.0
+    }
+  },
+  "train_report_full": {
+    "VECTOR_SUFFICIENT": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4636.0
+    },
+    "GRAPH_NEEDED": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1224.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 5860.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 5860.0
+    }
+  }
+}

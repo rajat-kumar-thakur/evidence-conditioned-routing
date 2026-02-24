@@ -68,6 +68,12 @@ FOCAL_LOSS_GAMMA = 2.0
 # Multi-seed experiment
 DEFAULT_SEEDS = [42, 123, 456, 789, 1024]
 
+# Retrieval feature extraction (10d probe features)
+RETRIEVAL_FEATURE_DIM = 10
+VEC_CONFIDENCE_THRESHOLD = 0.75
+GRAPH_COVERAGE_THRESHOLD = 0.5
+VEC_HIGH_CONF_SIM_THRESHOLD = 0.8
+
 
 def validate_config():
     """Validate that required configurations are set."""

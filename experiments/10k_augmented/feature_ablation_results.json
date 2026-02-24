@@ -1,0 +1,141 @@
+{
+  "experiment_at": "2026-02-24T15:07:00.351597",
+  "seed": 42,
+  "config": {
+    "use_smote": false,
+    "use_focal_loss": false,
+    "num_classes": 2
+  },
+  "results": {
+    "embedding": {
+      "feature_dim": 384,
+      "val_accuracy": 0.7701227830832197,
+      "macro_f1": 0.4983912317306569,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.8675834970530452,
+        "GRAPH_NEEDED": 0.12919896640826872
+      },
+      "epochs_trained": 11
+    },
+    "complexity": {
+      "feature_dim": 10,
+      "val_accuracy": 0.6412005457025921,
+      "macro_f1": 0.5263042794519471,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.7595978062157221,
+        "GRAPH_NEEDED": 0.29301075268817206
+      },
+      "epochs_trained": 11
+    },
+    "syntactic": {
+      "feature_dim": 5,
+      "val_accuracy": 0.6909959072305594,
+      "macro_f1": 0.5150682710864884,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.8071519795657727,
+        "GRAPH_NEEDED": 0.22298456260720412
+      },
+      "epochs_trained": 12
+    },
+    "retrieval": {
+      "feature_dim": 10,
+      "val_accuracy": 0.7285129604365621,
+      "macro_f1": 0.4850656433899454,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.8391269199676638,
+        "GRAPH_NEEDED": 0.13100436681222707
+      },
+      "epochs_trained": 12
+    },
+    "retrieval_vector": {
+      "feature_dim": 5,
+      "val_accuracy": 0.7162346521145976,
+      "macro_f1": 0.5264990232706922,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.8262322472848789,
+        "GRAPH_NEEDED": 0.22676579925650558
+      },
+      "epochs_trained": 11
+    },
+    "retrieval_graph": {
+      "feature_dim": 3,
+      "val_accuracy": 0.6330150068212824,
+      "macro_f1": 0.5238282683873959,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.7518450184501845,
+        "GRAPH_NEEDED": 0.29581151832460734
+      },
+      "epochs_trained": 21
+    },
+    "embedding+complexity": {
+      "feature_dim": 394,
+      "val_accuracy": 0.6432469304229195,
+      "macro_f1": 0.5670537135551865,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.7486785199423354,
+        "GRAPH_NEEDED": 0.3854289071680376
+      },
+      "epochs_trained": 18
+    },
+    "embedding+syntactic": {
+      "feature_dim": 389,
+      "val_accuracy": 0.6398362892223738,
+      "macro_f1": 0.5607670098599988,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.7471264367816092,
+        "GRAPH_NEEDED": 0.3744075829383886
+      },
+      "epochs_trained": 19
+    },
+    "complexity+syntactic": {
+      "feature_dim": 15,
+      "val_accuracy": 0.5763983628922238,
+      "macro_f1": 0.5135337899902054,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.6884094330155545,
+        "GRAPH_NEEDED": 0.33865814696485624
+      },
+      "epochs_trained": 19
+    },
+    "embedding+retrieval": {
+      "feature_dim": 394,
+      "val_accuracy": 0.6330150068212824,
+      "macro_f1": 0.5603487296119156,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.7390882638215325,
+        "GRAPH_NEEDED": 0.3816091954022989
+      },
+      "epochs_trained": 22
+    },
+    "complexity+syntactic+retrieval": {
+      "feature_dim": 25,
+      "val_accuracy": 0.5477489768076398,
+      "macro_f1": 0.5070994439415493,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.6486486486486487,
+        "GRAPH_NEEDED": 0.36555023923444974
+      },
+      "epochs_trained": 38
+    },
+    "all_query": {
+      "feature_dim": 399,
+      "val_accuracy": 0.6268758526603001,
+      "macro_f1": 0.5393578369001083,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.7401425178147268,
+        "GRAPH_NEEDED": 0.3385731559854897
+      },
+      "epochs_trained": 42
+    },
+    "all": {
+      "feature_dim": 409,
+      "val_accuracy": 0.6909959072305594,
+      "macro_f1": 0.5247844850719194,
+      "per_class_f1": {
+        "VECTOR_SUFFICIENT": 0.8058294042006001,
+        "GRAPH_NEEDED": 0.24373956594323873
+      },
+      "epochs_trained": 11
+    }
+  }
+}

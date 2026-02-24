@@ -28,6 +28,23 @@ FEATURE_SUBSETS = [
     "all",
 ]
 
+# Extended subsets for augmented experiments (409d features with retrieval probes)
+AUGMENTED_FEATURE_SUBSETS = [
+    "embedding",
+    "complexity",
+    "syntactic",
+    "retrieval",
+    "retrieval_vector",
+    "retrieval_graph",
+    "embedding+complexity",
+    "embedding+syntactic",
+    "complexity+syntactic",
+    "embedding+retrieval",
+    "complexity+syntactic+retrieval",
+    "all_query",
+    "all",
+]
+
 
 def run_feature_ablation(
     features_file: str = "router_training_features.npy",
@@ -38,9 +55,15 @@ def run_feature_ablation(
     use_focal_loss: bool = False,
     focal_gamma: float = 2.0,
     num_classes: int = NUM_CLASSES,
+    subsets: List[str] = None,
 ) -> Dict[str, Any]:
     """
     Run feature ablation: train router with each feature subset.
+
+    Args:
+        subsets: List of subset names to evaluate. If None, auto-detects
+                 based on feature dimensions (399d -> FEATURE_SUBSETS,
+                 409d -> AUGMENTED_FEATURE_SUBSETS).
 
     Returns:
         Dict mapping subset name to evaluation metrics.
@@ -56,14 +79,21 @@ def run_feature_ablation(
         labels_path = PROCESSED_DATA_DIR / labels_file
     y = np.load(labels_path)
 
-    embedding_dim = X_full.shape[1] - 15
+    # Auto-detect embedding dim: retrieval features sit after 384 + 15 = 399
+    embedding_dim = 384
+    has_retrieval = X_full.shape[1] > embedding_dim + 15
+
+    if subsets is None:
+        subsets = AUGMENTED_FEATURE_SUBSETS if has_retrieval else FEATURE_SUBSETS
+    print(f"Feature dim: {X_full.shape[1]} (has_retrieval={has_retrieval})")
+    print(f"Evaluating {len(subsets)} subsets")
 
     base_dir = EXPERIMENTS_DIR / (exp_dir or "ablation_features")
     base_dir.mkdir(parents=True, exist_ok=True)
 
     results = {}
 
-    for subset_name in FEATURE_SUBSETS:
+    for subset_name in subsets:
         print(f"\n{'='*60}")
         print(f"  Feature subset: {subset_name}")
         print(f"{'='*60}")
@@ -127,7 +157,7 @@ def run_feature_ablation(
     print("-" * len(header))
 
     class_names = BINARY_LABEL_NAMES if num_classes == 2 else ["VECTOR", "GRAPH", "HYBRID"][:num_classes]
-    for name in FEATURE_SUBSETS:
+    for name in subsets:
         r = results.get(name, {})
         if "error" in r:
             print(f"{name:<25} ERROR: {r['error']}")

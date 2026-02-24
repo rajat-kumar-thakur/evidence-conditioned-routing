@@ -1,0 +1,84 @@
+{
+  "method": "LinearSVC",
+  "val_accuracy": 0.7867100371747212,
+  "val_macro_f1": 0.4508174345260103,
+  "train_accuracy": 0.7853573503776874,
+  "val_per_class": {
+    "VECTOR_SUFFICIENT": {
+      "precision": 0.7865796831314072,
+      "recall": 0.9994079336885732,
+      "f1": 0.8803129074315516,
+      "support": 1689.0
+    },
+    "GRAPH_NEEDED": {
+      "precision": 0.8333333333333334,
+      "recall": 0.01079913606911447,
+      "f1": 0.021321961620469083,
+      "support": 463.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      1688,
+      1
+    ],
+    [
+      458,
+      5
+    ]
+  ],
+  "val_report_full": {
+    "VECTOR_SUFFICIENT": {
+      "precision": 0.7865796831314072,
+      "recall": 0.9994079336885732,
+      "f1-score": 0.8803129074315516,
+      "support": 1689.0
+    },
+    "GRAPH_NEEDED": {
+      "precision": 0.8333333333333334,
+      "recall": 0.01079913606911447,
+      "f1-score": 0.021321961620469083,
+      "support": 463.0
+    },
+    "accuracy": 0.7867100371747212,
+    "macro avg": {
+      "precision": 0.8099565082323703,
+      "recall": 0.5051035348788439,
+      "f1-score": 0.4508174345260103,
+      "support": 2152.0
+    },
+    "weighted avg": {
+      "precision": 0.7966386701404647,
+      "recall": 0.7867100371747212,
+      "f1-score": 0.6955021230865092,
+      "support": 2152.0
+    }
+  },
+  "train_report_full": {
+    "VECTOR_SUFFICIENT": {
+      "precision": 0.7855396437303528,
+      "recall": 0.9992594786729858,
+      "f1-score": 0.8796036764226582,
+      "support": 6752.0
+    },
+    "GRAPH_NEEDED": {
+      "precision": 0.6875,
+      "recall": 0.0059363194819212085,
+      "f1-score": 0.011771000535045479,
+      "support": 1853.0
+    },
+    "accuracy": 0.7853573503776874,
+    "macro avg": {
+      "precision": 0.7365198218651764,
+      "recall": 0.5025978990774536,
+      "f1-score": 0.44568733847885184,
+      "support": 8605.0
+    },
+    "weighted avg": {
+      "precision": 0.7644277948247927,
+      "recall": 0.7853573503776874,
+      "f1-score": 0.6927246585935186,
+      "support": 8605.0
+    }
+  }
+}
