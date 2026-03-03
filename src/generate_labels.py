@@ -147,7 +147,8 @@ def generate_labels(
     collection_name: Optional[str] = None,
     rebuild_index: bool = False,
     resume: bool = True,
-    split: str = "train"
+    split: str = "train",
+    llm_model: Optional[str] = None
 ) -> List[Dict[str, Any]]:
     """
     Generate training labels by evaluating both RAG systems.
@@ -159,15 +160,20 @@ def generate_labels(
         batch_size: Save checkpoint every N samples
         multi_dataset: If True, load from multiple datasets
         dataset_config: Dict mapping dataset name to number of samples
+        llm_model: LLM model ID for answer generation (default: config.LLM_MODEL)
 
     Returns:
         List of labeled samples
     """
+    effective_llm_model = llm_model or LLM_MODEL
+
     if multi_dataset:
         total = sum(dataset_config.values()) if dataset_config else 6000
         print(f"=== Generating Labels for {total} samples (multi-dataset) ===\n")
     else:
         print(f"=== Generating Labels for {num_samples} samples ===\n")
+
+    print(f"LLM model: {effective_llm_model}")
 
     if not OPENAI_API_KEY:
         raise RuntimeError("OPENAI_API_KEY not set. Set it in .env.")
@@ -257,7 +263,7 @@ def generate_labels(
         if not meta_path.exists():
             metadata = {
                 "generated_at": datetime.datetime.now().isoformat(),
-                "llm_model": LLM_MODEL,
+                "llm_model": effective_llm_model,
                 "llm_temperature": LLM_TEMPERATURE,
                 "split": split,
                 "multi_dataset": multi_dataset,
@@ -323,7 +329,7 @@ def generate_labels(
         else:
             collection_name = f"hotpotqa_{num_samples}"
 
-    vector_rag = VectorRAG(collection_name=collection_name, rebuild_index=rebuild_index)
+    vector_rag = VectorRAG(collection_name=collection_name, rebuild_index=rebuild_index, llm_model=effective_llm_model)
 
     # Check if we need to index
     if vector_rag.collection.count() == 0:
@@ -333,7 +339,7 @@ def generate_labels(
         print(f"Using existing index with {vector_rag.collection.count()} chunks")
 
     print("\n--- Initializing GraphRAG ---")
-    graph_rag = GraphRAG()
+    graph_rag = GraphRAG(llm_model=effective_llm_model)
     triplet_cache = str(PROCESSED_DATA_DIR / "triplet_cache.json")
     graph_rag.index_documents(iter_corpus_documents(), triplet_cache_path=triplet_cache)
 
@@ -621,7 +627,7 @@ def generate_labels(
         "total_run_time_seconds": round(total_run_time, 1),
         "avg_seconds_per_sample": round(sum(sample_times)/len(sample_times), 2) if sample_times else 0,
         "throughput_samples_per_min": round(len(sample_times)/total_run_time*60, 1) if total_run_time > 0 else 0,
-        "llm_model": LLM_MODEL,
+        "llm_model": effective_llm_model,
         "llm_temperature": LLM_TEMPERATURE,
         "llm_max_tokens": LLM_MAX_TOKENS,
         "vector_embedding_model": VECTOR_EMBEDDING_MODEL,
@@ -726,6 +732,8 @@ if __name__ == "__main__":
     parser.add_argument("--val-musique", type=int, default=1000, help="MuSiQue validation samples")
     parser.add_argument("--val-output", type=str, default="validation_samples.json",
                         help="Output file for validation split")
+    parser.add_argument("--llm-model", type=str, default=None,
+                        help="LLM model ID for answer generation (default: config.LLM_MODEL)")
 
     args = parser.parse_args()
 
@@ -760,7 +768,8 @@ if __name__ == "__main__":
             collection_name=args.collection_name,
             rebuild_index=args.rebuild_index,
             resume=not args.no_resume,
-            split=args.split
+            split=args.split,
+            llm_model=args.llm_model
         )
     else:
         results = generate_labels(
@@ -773,5 +782,6 @@ if __name__ == "__main__":
             collection_name=args.collection_name,
             rebuild_index=args.rebuild_index,
             resume=not args.no_resume,
-            split=args.split
+            split=args.split,
+            llm_model=args.llm_model
         )

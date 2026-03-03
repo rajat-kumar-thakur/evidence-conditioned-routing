@@ -314,6 +314,7 @@ def build_binary_labels_from_npy(
     labels_npy_path: str,
     output_path: str = None,
 ) -> np.ndarray:
+    from pathlib import Path
     """
     Remap 3-class labels to binary.
 

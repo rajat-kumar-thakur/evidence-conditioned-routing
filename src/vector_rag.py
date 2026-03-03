@@ -24,11 +24,12 @@ from .utils import chunk_text, format_context, apply_max_tokens_param
 class VectorRAG:
     """Vanilla semantic-similarity RAG (paper Section 3.1)."""
 
-    def __init__(self, collection_name: str = "hotpotqa", rebuild_index: bool = False):
+    def __init__(self, collection_name: str = "hotpotqa", rebuild_index: bool = False, llm_model: str = None):
         if not OPENAI_API_KEY:
             raise RuntimeError("OPENAI_API_KEY not set.")
 
         self.client = OpenAI(api_key=OPENAI_API_KEY)
+        self.llm_model = llm_model or LLM_MODEL
 
         # ChromaDB persistent storage
         persist_path = str(EMBEDDINGS_DIR / "chroma_db")
@@ -204,10 +205,10 @@ Question: {query}
 Answer (be concise):"""
 
         params = {
-            "model": LLM_MODEL,
+            "model": self.llm_model,
             "messages": [{"role": "user", "content": prompt}]
         }
-        params = apply_max_tokens_param(params, LLM_MODEL, LLM_MAX_TOKENS)
+        params = apply_max_tokens_param(params, self.llm_model, LLM_MAX_TOKENS)
         if LLM_TEMPERATURE is not None:
             params["temperature"] = LLM_TEMPERATURE
 

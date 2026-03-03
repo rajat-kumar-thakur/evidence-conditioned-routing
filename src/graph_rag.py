@@ -97,18 +97,20 @@ Summary:"""
 class GraphRAG:
     """Community-GraphRAG (Local) with source text retrieval and SpaCy extraction."""
 
-    def __init__(self, use_spacy: bool = True):
+    def __init__(self, use_spacy: bool = True, llm_model: str = None):
         """Initialize GraphRAG.
 
         Args:
             use_spacy: If True, use SpaCy for triplet/entity extraction (fast).
                        If False, use LLM (slow but slightly higher quality).
+            llm_model: LLM model ID for generation/extraction. Defaults to config.LLM_MODEL.
         """
         if not OPENAI_API_KEY:
             raise RuntimeError("OPENAI_API_KEY not set.")
 
         self.client = OpenAI(api_key=OPENAI_API_KEY)
         self.use_spacy = use_spacy
+        self.llm_model = llm_model or LLM_MODEL
 
         # Load SpaCy model
         if use_spacy:
@@ -173,10 +175,10 @@ class GraphRAG:
 
         try:
             params = {
-                "model": LLM_MODEL,
+                "model": self.llm_model,
                 "messages": [{"role": "user", "content": prompt}]
             }
-            params = apply_max_tokens_param(params, LLM_MODEL, 1024)
+            params = apply_max_tokens_param(params, self.llm_model, 1024)
             if LLM_TEMPERATURE is not None:
                 params["temperature"] = LLM_TEMPERATURE
 
@@ -332,10 +334,10 @@ class GraphRAG:
 
         try:
             params = {
-                "model": LLM_MODEL,
+                "model": self.llm_model,
                 "messages": [{"role": "user", "content": prompt}]
             }
-            params = apply_max_tokens_param(params, LLM_MODEL, 200)
+            params = apply_max_tokens_param(params, self.llm_model, 200)
             if LLM_TEMPERATURE is not None:
                 params["temperature"] = LLM_TEMPERATURE
 
@@ -601,10 +603,10 @@ class GraphRAG:
 
         try:
             params = {
-                "model": LLM_MODEL,
+                "model": self.llm_model,
                 "messages": [{"role": "user", "content": prompt}]
             }
-            params = apply_max_tokens_param(params, LLM_MODEL, LLM_MAX_TOKENS)
+            params = apply_max_tokens_param(params, self.llm_model, LLM_MAX_TOKENS)
             if LLM_TEMPERATURE is not None:
                 params["temperature"] = LLM_TEMPERATURE
 
@@ -1161,10 +1163,10 @@ Question: {query}
 Answer (be concise):"""
 
         params = {
-            "model": LLM_MODEL,
+            "model": self.llm_model,
             "messages": [{"role": "user", "content": prompt}]
         }
-        params = apply_max_tokens_param(params, LLM_MODEL, LLM_MAX_TOKENS)
+        params = apply_max_tokens_param(params, self.llm_model, LLM_MAX_TOKENS)
         if LLM_TEMPERATURE is not None:
             params["temperature"] = LLM_TEMPERATURE
 

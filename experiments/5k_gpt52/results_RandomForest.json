@@ -1,0 +1,109 @@
+{
+  "method": "RandomForest",
+  "val_accuracy": 0.8162729658792651,
+  "val_macro_f1": 0.2996146435452794,
+  "train_accuracy": 1.0,
+  "val_per_class": {
+    "VECTOR": {
+      "precision": 0.8162729658792651,
+      "recall": 1.0,
+      "f1": 0.8988439306358381,
+      "support": 622.0
+    },
+    "GRAPH": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 114.0
+    },
+    "HYBRID": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 26.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      622,
+      0,
+      0
+    ],
+    [
+      114,
+      0,
+      0
+    ],
+    [
+      26,
+      0,
+      0
+    ]
+  ],
+  "val_report_full": {
+    "VECTOR": {
+      "precision": 0.8162729658792651,
+      "recall": 1.0,
+      "f1-score": 0.8988439306358381,
+      "support": 622.0
+    },
+    "GRAPH": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 114.0
+    },
+    "HYBRID": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 26.0
+    },
+    "accuracy": 0.8162729658792651,
+    "macro avg": {
+      "precision": 0.2720909886264217,
+      "recall": 0.3333333333333333,
+      "f1-score": 0.2996146435452794,
+      "support": 762.0
+    },
+    "weighted avg": {
+      "precision": 0.6663015548253319,
+      "recall": 0.8162729658792651,
+      "f1-score": 0.733702001122692,
+      "support": 762.0
+    }
+  },
+  "train_report_full": {
+    "VECTOR": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2490.0
+    },
+    "GRAPH": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 455.0
+    },
+    "HYBRID": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 103.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 3048.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 3048.0
+    }
+  }
+}

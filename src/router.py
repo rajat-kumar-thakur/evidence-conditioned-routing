@@ -1148,7 +1148,7 @@ if __name__ == "__main__":
     elif args.train:
         exp_dir = args.exp_dir
         features_file = "router_training_features.npy"
-        labels_file = "router_training_labels.npy"
+        labels_file = "router_binary_labels.npy" if args.num_classes == 2 else "router_training_labels.npy"
         if exp_dir:
             features_file = str(EXPERIMENTS_DIR / exp_dir / features_file)
             labels_file = str(EXPERIMENTS_DIR / exp_dir / labels_file)
