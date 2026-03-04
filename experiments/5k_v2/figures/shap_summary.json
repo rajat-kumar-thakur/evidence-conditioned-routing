@@ -1,0 +1,242 @@
+{
+  "VECTOR_SUFFICIENT": {
+    "top_features": [
+      {
+        "feature": "np_count",
+        "mean_abs_shap": 0.12047547375957947
+      },
+      {
+        "feature": "ent_gpe",
+        "mean_abs_shap": 0.09235263808259334
+      },
+      {
+        "feature": "temporal_indicator",
+        "mean_abs_shap": 0.08974762231577188
+      },
+      {
+        "feature": "bridge_dep",
+        "mean_abs_shap": 0.08894673379138113
+      },
+      {
+        "feature": "dep_depth",
+        "mean_abs_shap": 0.05541077093832428
+      },
+      {
+        "feature": "ent_person",
+        "mean_abs_shap": 0.050391292705894555
+      },
+      {
+        "feature": "entity_count",
+        "mean_abs_shap": 0.04906229264975991
+      },
+      {
+        "feature": "q_what",
+        "mean_abs_shap": 0.042481607676891145
+      },
+      {
+        "feature": "token_count",
+        "mean_abs_shap": 0.03941877719651529
+      },
+      {
+        "feature": "relational_kw_count",
+        "mean_abs_shap": 0.02831075039328425
+      },
+      {
+        "feature": "ent_other",
+        "mean_abs_shap": 0.028183610012056305
+      },
+      {
+        "feature": "q_comparison",
+        "mean_abs_shap": 0.027812569856118897
+      },
+      {
+        "feature": "ent_date",
+        "mean_abs_shap": 0.027182646885412397
+      },
+      {
+        "feature": "estimated_hops",
+        "mean_abs_shap": 0.02317113122640876
+      },
+      {
+        "feature": "ent_org",
+        "mean_abs_shap": 0.02241860309623007
+      },
+      {
+        "feature": "q_which",
+        "mean_abs_shap": 0.020265690997412093
+      },
+      {
+        "feature": "verb_count",
+        "mean_abs_shap": 0.01691189432338433
+      },
+      {
+        "feature": "clause_count",
+        "mean_abs_shap": 0.014678276123995602
+      },
+      {
+        "feature": "superlative_indicator",
+        "mean_abs_shap": 0.014631629933428486
+      },
+      {
+        "feature": "avg_token_len",
+        "mean_abs_shap": 0.013965948039185605
+      },
+      {
+        "feature": "q_who",
+        "mean_abs_shap": 0.011469120967490198
+      },
+      {
+        "feature": "q_yesno",
+        "mean_abs_shap": 0.010408646512605629
+      },
+      {
+        "feature": "named_entity_ratio",
+        "mean_abs_shap": 0.007974157466942416
+      },
+      {
+        "feature": "q_when",
+        "mean_abs_shap": 0.0034246551534442915
+      },
+      {
+        "feature": "q_where",
+        "mean_abs_shap": 0.001677146777510643
+      },
+      {
+        "feature": "q_why",
+        "mean_abs_shap": 0.0012596501418238404
+      },
+      {
+        "feature": "q_how",
+        "mean_abs_shap": 0.0
+      }
+    ],
+    "group_importance": {
+      "Embedding": 4.4138608488649735,
+      "Complexity (original)": 0.2655525542109354,
+      "Syntactic": 0.22144236318446928,
+      "Complexity (new literature)": 0.41503841962804017
+    },
+    "embedding_avg_importance": 0.011494429293919202,
+    "embedding_total_importance": 4.4138608488649735
+  },
+  "GRAPH_NEEDED": {
+    "top_features": [
+      {
+        "feature": "ent_org",
+        "mean_abs_shap": 0.06007769934629323
+      },
+      {
+        "feature": "q_comparison",
+        "mean_abs_shap": 0.05766627842443995
+      },
+      {
+        "feature": "np_count",
+        "mean_abs_shap": 0.054781713330539786
+      },
+      {
+        "feature": "verb_count",
+        "mean_abs_shap": 0.037023020716151225
+      },
+      {
+        "feature": "q_what",
+        "mean_abs_shap": 0.03701101290280349
+      },
+      {
+        "feature": "bridge_dep",
+        "mean_abs_shap": 0.029363128741642867
+      },
+      {
+        "feature": "ent_other",
+        "mean_abs_shap": 0.02768961121837492
+      },
+      {
+        "feature": "q_who",
+        "mean_abs_shap": 0.023744549008551986
+      },
+      {
+        "feature": "temporal_indicator",
+        "mean_abs_shap": 0.022888830812025845
+      },
+      {
+        "feature": "token_count",
+        "mean_abs_shap": 0.022050678567466092
+      },
+      {
+        "feature": "entity_count",
+        "mean_abs_shap": 0.02107074176237802
+      },
+      {
+        "feature": "ent_date",
+        "mean_abs_shap": 0.020183687912503957
+      },
+      {
+        "feature": "ent_gpe",
+        "mean_abs_shap": 0.017333930052282086
+      },
+      {
+        "feature": "dep_depth",
+        "mean_abs_shap": 0.015564539623374002
+      },
+      {
+        "feature": "q_yesno",
+        "mean_abs_shap": 0.01550310235703364
+      },
+      {
+        "feature": "clause_count",
+        "mean_abs_shap": 0.014757343431201662
+      },
+      {
+        "feature": "avg_token_len",
+        "mean_abs_shap": 0.01424074144437327
+      },
+      {
+        "feature": "ent_person",
+        "mean_abs_shap": 0.01372601767314336
+      },
+      {
+        "feature": "q_which",
+        "mean_abs_shap": 0.01167249303753124
+      },
+      {
+        "feature": "named_entity_ratio",
+        "mean_abs_shap": 0.011478883336367289
+      },
+      {
+        "feature": "relational_kw_count",
+        "mean_abs_shap": 0.011074778065922147
+      },
+      {
+        "feature": "estimated_hops",
+        "mean_abs_shap": 0.010480871897552788
+      },
+      {
+        "feature": "superlative_indicator",
+        "mean_abs_shap": 0.009728167369303264
+      },
+      {
+        "feature": "q_when",
+        "mean_abs_shap": 0.002056602773518534
+      },
+      {
+        "feature": "q_where",
+        "mean_abs_shap": 0.000991868246346712
+      },
+      {
+        "feature": "q_why",
+        "mean_abs_shap": 0.0007917320561000451
+      },
+      {
+        "feature": "q_how",
+        "mean_abs_shap": 0.0
+      }
+    ],
+    "group_importance": {
+      "Embedding": 2.2594936094126674,
+      "Complexity (original)": 0.19474659248324772,
+      "Syntactic": 0.13636735854563994,
+      "Complexity (new literature)": 0.23183807307833376
+    },
+    "embedding_avg_importance": 0.005884097941178821,
+    "embedding_total_importance": 2.2594936094126674
+  }
+}

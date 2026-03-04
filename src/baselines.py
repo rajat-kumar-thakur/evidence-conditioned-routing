@@ -196,12 +196,143 @@ class HeuristicBaseline:
         return decisions
 
 
+class CascadeConfidenceBaseline:
+    """
+    Cascade routing: run Vector RAG first, fall back to Graph if confidence is low.
+
+    Strategy:
+    1. Retrieve top-k from vector store.
+    2. If max cosine similarity >= threshold → VECTOR (confident match).
+    3. Otherwise → GRAPH (vector retrieval uncertain, try structured retrieval).
+    """
+
+    name = "Cascade-Confidence"
+
+    def __init__(self, threshold: float = 0.5, top_k: int = 10):
+        self.threshold = threshold
+        self.top_k = top_k
+        self._vector_rag = None
+
+    def _ensure_vector_rag(self):
+        if self._vector_rag is None:
+            from .vector_rag import VectorRAG
+            self._vector_rag = VectorRAG()
+
+    def route_from_similarities(self, similarities: np.ndarray) -> str:
+        """Route based on pre-computed similarity scores."""
+        max_sim = float(np.max(similarities)) if len(similarities) > 0 else 0.0
+        return METHOD_VECTOR if max_sim >= self.threshold else METHOD_GRAPH
+
+    def route_batch_from_similarities(
+        self, similarity_list: List[np.ndarray]
+    ) -> List[str]:
+        """Route a batch using pre-computed similarity scores."""
+        return [self.route_from_similarities(sims) for sims in similarity_list]
+
+    @staticmethod
+    def sweep_thresholds(
+        similarity_list: List[np.ndarray],
+        true_labels: List[str],
+        thresholds: List[float] = None,
+    ) -> List[Dict[str, Any]]:
+        """
+        Sweep threshold values and evaluate routing accuracy.
+
+        Args:
+            similarity_list: List of similarity arrays per query.
+            true_labels: Ground truth routing labels.
+            thresholds: Thresholds to try (default: [0.3, 0.4, 0.5, 0.6, 0.7]).
+
+        Returns:
+            List of dicts with threshold, accuracy, distribution.
+        """
+        if thresholds is None:
+            thresholds = [0.3, 0.4, 0.5, 0.6, 0.7]
+
+        results = []
+        for t in thresholds:
+            cascade = CascadeConfidenceBaseline(threshold=t)
+            preds = cascade.route_batch_from_similarities(similarity_list)
+            correct = sum(1 for p, l in zip(preds, true_labels) if p == l)
+            acc = correct / len(true_labels) if true_labels else 0.0
+
+            dist = {METHOD_VECTOR: 0, METHOD_GRAPH: 0}
+            for p in preds:
+                dist[p] = dist.get(p, 0) + 1
+
+            results.append({
+                "threshold": t,
+                "accuracy": acc,
+                "distribution": dist,
+                "n_samples": len(true_labels),
+            })
+
+        return results
+
+
+class RetrievalQualityCascade:
+    """
+    Cascade routing comparing vector confidence vs graph entity coverage.
+
+    Strategy:
+    1. Compute vector similarity score (from pre-computed retrieval features).
+    2. Compute graph entity coverage (from pre-computed retrieval features).
+    3. Route to whichever has the stronger signal.
+    4. If both strong or both weak → HYBRID.
+    """
+
+    name = "Retrieval-Quality-Cascade"
+
+    def __init__(
+        self,
+        vec_threshold: float = 0.75,
+        graph_threshold: float = 0.5,
+    ):
+        self.vec_threshold = vec_threshold
+        self.graph_threshold = graph_threshold
+
+    def route_from_retrieval_features(self, retrieval_feats: np.ndarray) -> str:
+        """
+        Route based on 10d retrieval features.
+
+        Expected feature order:
+          [0] vec_mean_sim, [1] vec_max_sim, [2] vec_min_sim,
+          [3] vec_std_sim, [4] vec_high_conf_frac,
+          [5] graph_entity_coverage, [6] graph_max_degree_norm,
+          [7] graph_num_matched_norm,
+          [8] comp_high_vec_conf, [9] comp_high_graph_cov
+        """
+        vec_max_sim = retrieval_feats[1]
+        graph_coverage = retrieval_feats[5]
+
+        vec_strong = vec_max_sim >= self.vec_threshold
+        graph_strong = graph_coverage >= self.graph_threshold
+
+        if vec_strong and not graph_strong:
+            return METHOD_VECTOR
+        elif graph_strong and not vec_strong:
+            return METHOD_GRAPH
+        else:
+            # Both strong or both weak → hybrid
+            return METHOD_HYBRID
+
+    def route_batch_from_retrieval_features(
+        self, retrieval_features: np.ndarray
+    ) -> List[str]:
+        """Route batch using retrieval feature matrix (N, 10)."""
+        return [
+            self.route_from_retrieval_features(retrieval_features[i])
+            for i in range(len(retrieval_features))
+        ]
+
+
 def get_all_baselines(
     class_distribution: Dict[str, float] = None,
-    seed: int = 42
+    seed: int = 42,
+    include_cascade: bool = False,
 ) -> List:
     """Return instances of all non-oracle baselines."""
-    return [
+    baselines = [
         AlwaysVectorBaseline(),
         AlwaysGraphBaseline(),
         AlwaysHybridBaseline(),
@@ -209,6 +340,10 @@ def get_all_baselines(
         RandomBaseline(class_distribution=class_distribution, seed=seed),
         HeuristicBaseline(),
     ]
+    if include_cascade:
+        baselines.append(CascadeConfidenceBaseline())
+        baselines.append(RetrievalQualityCascade())
+    return baselines
 
 
 def evaluate_oracle(

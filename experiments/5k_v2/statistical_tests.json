@@ -1,0 +1,236 @@
+{
+  "experiment": "5k_v2",
+  "model": "router_binary_smote_focal.pt",
+  "n_val": 745,
+  "router_accuracy": 0.7382550239562988,
+  "baseline_accuracies": {
+    "Always-Vector": 0.8067114353179932,
+    "Always-Graph": 0.19328859448432922,
+    "Majority-Class": 0.8067114353179932,
+    "Random": 0.6859060525894165
+  },
+  "tests": {
+    "paired_ttest": [
+      {
+        "test": "paired_ttest",
+        "model_a": "AdaptiveRAG",
+        "model_b": "Always-Vector",
+        "mean_a": 0.7382550239562988,
+        "mean_b": 0.8067114353179932,
+        "mean_diff": -0.06845637410879135,
+        "std_diff": 0.45126575231552124,
+        "t_statistic": -4.140564918518066,
+        "p_value": 3.861329969367944e-05,
+        "significant_005": true,
+        "significant_001": true,
+        "n_samples": 745
+      },
+      {
+        "test": "paired_ttest",
+        "model_a": "AdaptiveRAG",
+        "model_b": "Always-Graph",
+        "mean_a": 0.7382550239562988,
+        "mean_b": 0.19328859448432922,
+        "mean_diff": 0.544966459274292,
+        "std_diff": 0.7040050625801086,
+        "t_statistic": 21.1286678314209,
+        "p_value": 0.0,
+        "significant_005": true,
+        "significant_001": true,
+        "n_samples": 745
+      },
+      {
+        "test": "paired_ttest",
+        "model_a": "AdaptiveRAG",
+        "model_b": "Majority-Class",
+        "mean_a": 0.7382550239562988,
+        "mean_b": 0.8067114353179932,
+        "mean_diff": -0.06845637410879135,
+        "std_diff": 0.45126575231552124,
+        "t_statistic": -4.140564918518066,
+        "p_value": 3.861329969367944e-05,
+        "significant_005": true,
+        "significant_001": true,
+        "n_samples": 745
+      },
+      {
+        "test": "paired_ttest",
+        "model_a": "AdaptiveRAG",
+        "model_b": "Random",
+        "mean_a": 0.7382550239562988,
+        "mean_b": 0.6859060525894165,
+        "mean_diff": 0.052348993718624115,
+        "std_diff": 0.5643513202667236,
+        "t_statistic": 2.531843900680542,
+        "p_value": 0.011551162227988243,
+        "significant_005": true,
+        "significant_001": false,
+        "n_samples": 745
+      }
+    ],
+    "bootstrap_ci": [
+      {
+        "test": "bootstrap_ci",
+        "model_a": "AdaptiveRAG",
+        "model_b": "Always-Vector",
+        "observed_diff": -0.06845641136169434,
+        "ci_lower": -0.0993624314665794,
+        "ci_upper": -0.034899353981018066,
+        "ci_level": 0.95,
+        "n_bootstrap": 1000,
+        "bootstrap_mean_diff": -0.06822013872861862,
+        "bootstrap_std_diff": 0.01690342757132977,
+        "p_value_twosided": 0.499,
+        "ci_excludes_zero": true,
+        "n_samples": 745
+      },
+      {
+        "test": "bootstrap_ci",
+        "model_a": "AdaptiveRAG",
+        "model_b": "Always-Graph",
+        "observed_diff": 0.544966459274292,
+        "ci_lower": 0.4939597547054291,
+        "ci_upper": 0.591946305334568,
+        "ci_level": 0.95,
+        "n_bootstrap": 1000,
+        "bootstrap_mean_diff": 0.5449771759212017,
+        "bootstrap_std_diff": 0.025390491347628923,
+        "p_value_twosided": 0.519,
+        "ci_excludes_zero": true,
+        "n_samples": 745
+      },
+      {
+        "test": "bootstrap_ci",
+        "model_a": "AdaptiveRAG",
+        "model_b": "Majority-Class",
+        "observed_diff": -0.06845641136169434,
+        "ci_lower": -0.0993624314665794,
+        "ci_upper": -0.034899353981018066,
+        "ci_level": 0.95,
+        "n_bootstrap": 1000,
+        "bootstrap_mean_diff": -0.06822013872861862,
+        "bootstrap_std_diff": 0.01690342757132977,
+        "p_value_twosided": 0.499,
+        "ci_excludes_zero": true,
+        "n_samples": 745
+      },
+      {
+        "test": "bootstrap_ci",
+        "model_a": "AdaptiveRAG",
+        "model_b": "Random",
+        "observed_diff": 0.052348971366882324,
+        "ci_lower": 0.012080550193786621,
+        "ci_upper": 0.09533554315567014,
+        "ci_level": 0.95,
+        "n_bootstrap": 1000,
+        "bootstrap_mean_diff": 0.052550331354141236,
+        "bootstrap_std_diff": 0.021088077042025952,
+        "p_value_twosided": 0.507,
+        "ci_excludes_zero": true,
+        "n_samples": 745
+      }
+    ],
+    "cohens_d": [
+      {
+        "test": "cohens_d",
+        "model_a": "AdaptiveRAG",
+        "model_b": "Always-Vector",
+        "d": -0.15169857442378998,
+        "interpretation": "negligible",
+        "mean_diff": -0.06845637410879135,
+        "std_diff": 0.45126575231552124,
+        "n_samples": 745
+      },
+      {
+        "test": "cohens_d",
+        "model_a": "AdaptiveRAG",
+        "model_b": "Always-Graph",
+        "d": 0.7740945219993591,
+        "interpretation": "medium",
+        "mean_diff": 0.544966459274292,
+        "std_diff": 0.7040050625801086,
+        "n_samples": 745
+      },
+      {
+        "test": "cohens_d",
+        "model_a": "AdaptiveRAG",
+        "model_b": "Majority-Class",
+        "d": -0.15169857442378998,
+        "interpretation": "negligible",
+        "mean_diff": -0.06845637410879135,
+        "std_diff": 0.45126575231552124,
+        "n_samples": 745
+      },
+      {
+        "test": "cohens_d",
+        "model_a": "AdaptiveRAG",
+        "model_b": "Random",
+        "d": 0.09275958687067032,
+        "interpretation": "negligible",
+        "mean_diff": 0.052348993718624115,
+        "std_diff": 0.5643513202667236,
+        "n_samples": 745
+      }
+    ],
+    "mcnemars": [
+      {
+        "test": "mcnemars",
+        "model_a": "AdaptiveRAG",
+        "model_b": "Always-Vector",
+        "both_correct": 498,
+        "a_only_correct": 52,
+        "b_only_correct": 103,
+        "both_wrong": 92,
+        "n_discordant": 155,
+        "chi2": 16.129032258064516,
+        "p_value": 5.916999895849706e-05,
+        "significant_005": true,
+        "n_samples": 745
+      },
+      {
+        "test": "mcnemars",
+        "model_a": "AdaptiveRAG",
+        "model_b": "Always-Graph",
+        "both_correct": 52,
+        "a_only_correct": 498,
+        "b_only_correct": 92,
+        "both_wrong": 103,
+        "n_discordant": 590,
+        "chi2": 278.00847457627117,
+        "p_value": 0.0,
+        "significant_005": true,
+        "n_samples": 745
+      },
+      {
+        "test": "mcnemars",
+        "model_a": "AdaptiveRAG",
+        "model_b": "Majority-Class",
+        "both_correct": 498,
+        "a_only_correct": 52,
+        "b_only_correct": 103,
+        "both_wrong": 92,
+        "n_discordant": 155,
+        "chi2": 16.129032258064516,
+        "p_value": 5.916999895849706e-05,
+        "significant_005": true,
+        "n_samples": 745
+      },
+      {
+        "test": "mcnemars",
+        "model_a": "AdaptiveRAG",
+        "model_b": "Random",
+        "both_correct": 411,
+        "a_only_correct": 139,
+        "b_only_correct": 100,
+        "both_wrong": 95,
+        "n_discordant": 239,
+        "chi2": 6.041841004184101,
+        "p_value": 0.013970708041842306,
+        "significant_005": true,
+        "n_samples": 745
+      }
+    ]
+  },
+  "latex_main_table": "\\begin{table}[htbp]\n\\centering\n\\caption{Statistical significance of AdaptiveRAG vs baselines.}\n\\label{tab:significance}\n\\begin{tabular}{lcccccc}\n\\toprule\nBaseline & $\\Delta$F1 & 95\\% CI & $t$ & $p$ & Cohen's $d$ & Sig. \\\\\n\\midrule\n  Always-Vector & -0.0685 & [-0.0994, -0.0349] & -4.14 & 0.0000 & -0.152 & *** \\\\\n  Always-Graph & +0.5450 & [+0.4940, +0.5919] & 21.13 & 0.0000 & 0.774 & *** \\\\\n  Majority-Class & -0.0685 & [-0.0994, -0.0349] & -4.14 & 0.0000 & -0.152 & *** \\\\\n  Random & +0.0523 & [+0.0121, +0.0953] & 2.53 & 0.0116 & 0.093 & * \\\\\n\\bottomrule\n\\end{tabular}\n\\end{table}",
+  "latex_mcnemar_table": "\\begin{table}[htbp]\n\\centering\n\\caption{McNemar's test for routing accuracy.}\n\\label{tab:mcnemar}\n\\begin{tabular}{lcccc}\n\\toprule\nBaseline & $n_{01}$ & $n_{10}$ & $\\chi^2$ & $p$ \\\\\n\\midrule\n  Always-Vector & 52 & 103 & 16.13 & 0.0001* \\\\\n  Always-Graph & 498 & 92 & 278.01 & 0.0000* \\\\\n  Majority-Class & 52 & 103 & 16.13 & 0.0001* \\\\\n  Random & 139 & 100 & 6.04 & 0.0140* \\\\\n\\bottomrule\n\\end{tabular}\n\\end{table}"
+}

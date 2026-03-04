@@ -1,0 +1,33 @@
+% Auto-generated significance tables
+
+\begin{table}[htbp]
+\centering
+\caption{Statistical significance of AdaptiveRAG vs baselines.}
+\label{tab:significance}
+\begin{tabular}{lcccccc}
+\toprule
+Baseline & $\Delta$F1 & 95\% CI & $t$ & $p$ & Cohen's $d$ & Sig. \\
+\midrule
+  Always-Vector & -0.0685 & [-0.0994, -0.0349] & -4.14 & 0.0000 & -0.152 & *** \\
+  Always-Graph & +0.5450 & [+0.4940, +0.5919] & 21.13 & 0.0000 & 0.774 & *** \\
+  Majority-Class & -0.0685 & [-0.0994, -0.0349] & -4.14 & 0.0000 & -0.152 & *** \\
+  Random & +0.0523 & [+0.0121, +0.0953] & 2.53 & 0.0116 & 0.093 & * \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{McNemar's test for routing accuracy.}
+\label{tab:mcnemar}
+\begin{tabular}{lcccc}
+\toprule
+Baseline & $n_{01}$ & $n_{10}$ & $\chi^2$ & $p$ \\
+\midrule
+  Always-Vector & 52 & 103 & 16.13 & 0.0001* \\
+  Always-Graph & 498 & 92 & 278.01 & 0.0000* \\
+  Majority-Class & 52 & 103 & 16.13 & 0.0001* \\
+  Random & 139 & 100 & 6.04 & 0.0140* \\
+\bottomrule
+\end{tabular}
+\end{table}
