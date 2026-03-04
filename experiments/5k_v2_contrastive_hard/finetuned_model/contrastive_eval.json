@@ -1,0 +1,20 @@
+{
+  "exp_dir": "5k_v2",
+  "loss_type": "batch_hard_triplet",
+  "epochs": 10,
+  "batch_size": 64,
+  "lr": 2e-05,
+  "margin": 0.5,
+  "train_samples": 2977,
+  "val_samples": 745,
+  "training_time_s": 1801.0,
+  "before": {
+    "silhouette_score": 0.000843,
+    "centroid_cosine_sim": 0.942673
+  },
+  "after": {
+    "silhouette_score": -0.012623,
+    "centroid_cosine_sim": 0.999979
+  },
+  "model_path": "experiments\\5k_v2_contrastive_hard\\finetuned_model\\final"
+}

@@ -1,0 +1,167 @@
+{
+  "model_path": "E:\\College\\4. Fourth Year\\SEM VIII\\graph-rag-vs-vector-rag\\experiments\\5k_clean\\router_model.pt",
+  "trained_at": "2026-03-04T21:46:25.997211",
+  "best_val_acc": 0.7741935483870968,
+  "epochs_trained": 11,
+  "final_train_loss": 0.6769662661985918,
+  "final_val_acc": 0.7634408602150538,
+  "train_size": 371,
+  "val_size": 93,
+  "input_dim": 411,
+  "class_weights": [
+    2.262195110321045,
+    0.641868531703949
+  ],
+  "train_label_distribution": {
+    "VECTOR_SUFFICIENT": 82,
+    "GRAPH_NEEDED": 289
+  },
+  "training_config": {
+    "hidden_dims": [
+      64,
+      32
+    ],
+    "num_classes": 2,
+    "batch_size": 32,
+    "learning_rate": 0.0001,
+    "max_epochs": 50,
+    "early_stopping_patience": 10,
+    "optimizer": "AdamW",
+    "weight_decay": 0.01,
+    "dropout": 0.4,
+    "balance": false,
+    "oversample": false,
+    "use_smote": false,
+    "use_focal_loss": false,
+    "focal_gamma": null,
+    "seed": 42
+  },
+  "val_classification_report": {
+    "VECTOR_SUFFICIENT": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 21.0
+    },
+    "GRAPH_NEEDED": {
+      "precision": 0.7741935483870968,
+      "recall": 1.0,
+      "f1-score": 0.8727272727272727,
+      "support": 72.0
+    },
+    "accuracy": 0.7741935483870968,
+    "macro avg": {
+      "precision": 0.3870967741935484,
+      "recall": 0.5,
+      "f1-score": 0.43636363636363634,
+      "support": 93.0
+    },
+    "weighted avg": {
+      "precision": 0.5993756503642039,
+      "recall": 0.7741935483870968,
+      "f1-score": 0.6756598240469208,
+      "support": 93.0
+    }
+  },
+  "val_confusion_matrix": [
+    [
+      0,
+      21
+    ],
+    [
+      0,
+      72
+    ]
+  ],
+  "train_classification_report": {
+    "VECTOR_SUFFICIENT": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 82.0
+    },
+    "GRAPH_NEEDED": {
+      "precision": 0.7789757412398922,
+      "recall": 1.0,
+      "f1-score": 0.8757575757575757,
+      "support": 289.0
+    },
+    "accuracy": 0.7789757412398922,
+    "macro avg": {
+      "precision": 0.3894878706199461,
+      "recall": 0.5,
+      "f1-score": 0.43787878787878787,
+      "support": 371.0
+    },
+    "weighted avg": {
+      "precision": 0.6068032054402395,
+      "recall": 0.7789757412398922,
+      "f1-score": 0.6821939067222086,
+      "support": 371.0
+    }
+  },
+  "train_confusion_matrix": [
+    [
+      0,
+      82
+    ],
+    [
+      0,
+      289
+    ]
+  ],
+  "history": {
+    "train_loss": [
+      0.7951477440920743,
+      0.7871330597183921,
+      0.7891078374602578,
+      0.7490649006583474,
+      0.7638075026598844,
+      0.734572248025374,
+      0.7657192186875776,
+      0.7529825568199158,
+      0.7206537669355219,
+      0.7338127168742093,
+      0.6769662661985918
+    ],
+    "val_loss": [
+      0.7108510335286459,
+      0.7142546574274699,
+      0.7172791361808777,
+      0.7240252097447714,
+      0.7415523330370585,
+      0.7569950222969055,
+      0.7643296321233114,
+      0.7720542351404825,
+      0.7719313502311707,
+      0.7732803622881571,
+      0.7740845680236816
+    ],
+    "train_acc": [
+      0.7301136363636364,
+      0.75,
+      0.75,
+      0.7585227272727273,
+      0.7357954545454546,
+      0.7386363636363636,
+      0.7414772727272727,
+      0.7585227272727273,
+      0.7386363636363636,
+      0.7585227272727273,
+      0.7869318181818182
+    ],
+    "val_acc": [
+      0.7741935483870968,
+      0.7741935483870968,
+      0.7741935483870968,
+      0.7741935483870968,
+      0.7741935483870968,
+      0.7741935483870968,
+      0.7634408602150538,
+      0.7634408602150538,
+      0.7634408602150538,
+      0.7634408602150538,
+      0.7634408602150538
+    ]
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "method": "GradientBoosting",
+  "val_accuracy": 0.7973154362416107,
+  "val_macro_f1": 0.30119650300516554,
+  "train_accuracy": 1.0,
+  "val_per_class": {
+    "VECTOR": {
+      "precision": 0.8057065217391305,
+      "recall": 0.9866888519134775,
+      "f1": 0.887060583395662,
+      "support": 601.0
+    },
+    "GRAPH": {
+      "precision": 0.1111111111111111,
+      "recall": 0.008928571428571428,
+      "f1": 0.01652892561983471,
+      "support": 112.0
+    },
+    "HYBRID": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 32.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      593,
+      8,
+      0
+    ],
+    [
+      111,
+      1,
+      0
+    ],
+    [
+      32,
+      0,
+      0
+    ]
+  ],
+  "val_report_full": {
+    "VECTOR": {
+      "precision": 0.8057065217391305,
+      "recall": 0.9866888519134775,
+      "f1-score": 0.887060583395662,
+      "support": 601.0
+    },
+    "GRAPH": {
+      "precision": 0.1111111111111111,
+      "recall": 0.008928571428571428,
+      "f1-score": 0.01652892561983471,
+      "support": 112.0
+    },
+    "HYBRID": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 32.0
+    },
+    "accuracy": 0.7973154362416107,
+    "macro avg": {
+      "precision": 0.3056058776167472,
+      "recall": 0.33187247444734963,
+      "f1-score": 0.30119650300516554,
+      "support": 745.0
+    },
+    "weighted avg": {
+      "precision": 0.6666765959861234,
+      "recall": 0.7973154362416107,
+      "f1-score": 0.7180867789130393,
+      "support": 745.0
+    }
+  },
+  "train_report_full": {
+    "VECTOR": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2401.0
+    },
+    "GRAPH": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 448.0
+    },
+    "HYBRID": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 128.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2977.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2977.0
+    }
+  }
+}

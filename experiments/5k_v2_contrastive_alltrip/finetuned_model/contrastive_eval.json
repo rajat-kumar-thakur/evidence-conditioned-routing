@@ -1,0 +1,20 @@
+{
+  "exp_dir": "5k_v2",
+  "loss_type": "batch_all_triplet",
+  "epochs": 5,
+  "batch_size": 128,
+  "lr": 5e-06,
+  "margin": 0.25,
+  "train_samples": 2977,
+  "val_samples": 745,
+  "training_time_s": 2993.6,
+  "before": {
+    "silhouette_score": 0.000843,
+    "centroid_cosine_sim": 0.942673
+  },
+  "after": {
+    "silhouette_score": 0.010465,
+    "centroid_cosine_sim": 0.943234
+  },
+  "model_path": "experiments\\5k_v2_contrastive_alltrip\\finetuned_model\\final"
+}

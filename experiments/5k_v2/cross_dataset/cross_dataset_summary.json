@@ -1,0 +1,173 @@
+{
+  "metadata": {
+    "tag": "cross_v1",
+    "exp_dir": "5k_v2",
+    "llm_model": "gpt-4.1-nano-2025-04-14",
+    "processed_at": "2026-03-04T21:34:34.070604"
+  },
+  "results": {
+    "2wikimultihopqa": {
+      "Always-Vector": {
+        "avg_f1": 0.3909,
+        "avg_em": 0.365,
+        "samples": 200
+      },
+      "Always-Graph": {
+        "avg_f1": 0.3659,
+        "avg_em": 0.335,
+        "samples": 200
+      },
+      "Always-Hybrid": {
+        "avg_f1": 0.3774,
+        "avg_em": 0.35,
+        "samples": 200
+      },
+      "Oracle": {
+        "avg_f1": 0.5157,
+        "avg_em": 0.475,
+        "samples": 200
+      },
+      "Cascade": {
+        "avg_f1": 0.3836,
+        "avg_em": 0.36,
+        "samples": 200,
+        "routing_distribution": {
+          "VECTOR": 141,
+          "HYBRID": 59
+        },
+        "routing_pcts": {
+          "VECTOR": 70.5,
+          "HYBRID": 29.5
+        }
+      },
+      "AdaptiveRAG": {
+        "avg_f1": 0.3959,
+        "avg_em": 0.37,
+        "samples": 200,
+        "routing_distribution": {
+          "VECTOR": 0,
+          "GRAPH": 0,
+          "HYBRID": 0,
+          "GRAPH_NEEDED": 28,
+          "VECTOR_SUFFICIENT": 172
+        },
+        "routing_pcts": {
+          "VECTOR": 0.0,
+          "GRAPH": 0.0,
+          "HYBRID": 0.0,
+          "GRAPH_NEEDED": 14.0,
+          "VECTOR_SUFFICIENT": 86.0
+        }
+      }
+    },
+    "hotpotqa": {
+      "Always-Vector": {
+        "avg_f1": 0.5785,
+        "avg_em": 0.48,
+        "samples": 200
+      },
+      "Always-Graph": {
+        "avg_f1": 0.4935,
+        "avg_em": 0.385,
+        "samples": 200
+      },
+      "Always-Hybrid": {
+        "avg_f1": 0.5839,
+        "avg_em": 0.475,
+        "samples": 200
+      },
+      "Oracle": {
+        "avg_f1": 0.6743,
+        "avg_em": 0.565,
+        "samples": 200
+      },
+      "Cascade": {
+        "avg_f1": 0.5981,
+        "avg_em": 0.495,
+        "samples": 200,
+        "routing_distribution": {
+          "HYBRID": 34,
+          "VECTOR": 166
+        },
+        "routing_pcts": {
+          "HYBRID": 17.0,
+          "VECTOR": 83.0
+        }
+      },
+      "AdaptiveRAG": {
+        "avg_f1": 0.5668,
+        "avg_em": 0.47,
+        "samples": 200,
+        "routing_distribution": {
+          "VECTOR": 0,
+          "GRAPH": 0,
+          "HYBRID": 0,
+          "VECTOR_SUFFICIENT": 156,
+          "GRAPH_NEEDED": 44
+        },
+        "routing_pcts": {
+          "VECTOR": 0.0,
+          "GRAPH": 0.0,
+          "HYBRID": 0.0,
+          "VECTOR_SUFFICIENT": 78.0,
+          "GRAPH_NEEDED": 22.0
+        }
+      }
+    },
+    "musique": {
+      "Always-Vector": {
+        "avg_f1": 0.1849,
+        "avg_em": 0.115,
+        "samples": 200
+      },
+      "Always-Graph": {
+        "avg_f1": 0.1285,
+        "avg_em": 0.07,
+        "samples": 200
+      },
+      "Always-Hybrid": {
+        "avg_f1": 0.2015,
+        "avg_em": 0.11,
+        "samples": 200
+      },
+      "Oracle": {
+        "avg_f1": 0.2727,
+        "avg_em": 0.175,
+        "samples": 200
+      },
+      "Cascade": {
+        "avg_f1": 0.1895,
+        "avg_em": 0.11,
+        "samples": 200,
+        "routing_distribution": {
+          "HYBRID": 100,
+          "VECTOR": 100
+        },
+        "routing_pcts": {
+          "HYBRID": 50.0,
+          "VECTOR": 50.0
+        }
+      },
+      "AdaptiveRAG": {
+        "avg_f1": 0.1999,
+        "avg_em": 0.125,
+        "samples": 200,
+        "routing_distribution": {
+          "VECTOR": 0,
+          "GRAPH": 0,
+          "HYBRID": 0,
+          "VECTOR_SUFFICIENT": 146,
+          "GRAPH_NEEDED": 54
+        },
+        "routing_pcts": {
+          "VECTOR": 0.0,
+          "GRAPH": 0.0,
+          "HYBRID": 0.0,
+          "VECTOR_SUFFICIENT": 73.0,
+          "GRAPH_NEEDED": 27.0
+        }
+      }
+    }
+  },
+  "latex_table": "\\begin{table}[htbp]\n\\centering\n\\caption{Cross-dataset evaluation: F1 and EM on three multi-hop QA benchmarks.}\n\\label{tab:cross_dataset}\n\\begin{tabular}{lcccccc}\n\\toprule\nMethod & \\multicolumn{2}{c}{2wikimultihopqa} & \\multicolumn{2}{c}{hotpotqa} & \\multicolumn{2}{c}{musique} \\\\\n & F1 & EM & F1 & EM & F1 & EM \\\\\n\\midrule\n  AdaptiveRAG & 0.396 & 0.370 & 0.567 & 0.470 & 0.200 & 0.125 \\\\\n  Always-Graph & 0.366 & 0.335 & 0.493 & 0.385 & 0.129 & 0.070 \\\\\n  Always-Hybrid & 0.377 & 0.350 & 0.584 & 0.475 & 0.202 & 0.110 \\\\\n  Always-Vector & 0.391 & 0.365 & 0.579 & 0.480 & 0.185 & 0.115 \\\\\n  Cascade & 0.384 & 0.360 & 0.598 & 0.495 & 0.190 & 0.110 \\\\\n  Oracle & 0.516 & 0.475 & 0.674 & 0.565 & 0.273 & 0.175 \\\\\n\\bottomrule\n\\end{tabular}\n\\end{table}"
+}

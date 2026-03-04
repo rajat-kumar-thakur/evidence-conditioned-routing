@@ -1,0 +1,51 @@
+{
+  "ranked_methods": [
+    {
+      "method": "MLP-Binary (standard)",
+      "val_acc": 0.7127516778523489,
+      "val_macro_f1": 0.6065943502378743,
+      "train_acc": 0.8384279475982532,
+      "vec_suf_f1": 0.8109540636042403,
+      "grp_nd_f1": 0.4022346368715084,
+      "vector_f1": 0.8109540636042403,
+      "graph_f1": 0.4022346368715084,
+      "hybrid_f1": 0
+    },
+    {
+      "method": "GradientBoosting",
+      "val_acc": 0.7986577181208053,
+      "val_macro_f1": 0.3437637241985068,
+      "train_acc": 1.0,
+      "vector_f1": 0.8863636363636364,
+      "graph_f1": 0.14492753623188406,
+      "hybrid_f1": 0.0
+    },
+    {
+      "method": "LogisticRegression",
+      "val_acc": 0.5597315436241611,
+      "val_macro_f1": 0.3420419522682611,
+      "train_acc": 0.7080953980517299,
+      "vector_f1": 0.7135969141755063,
+      "graph_f1": 0.2603550295857988,
+      "hybrid_f1": 0.05217391304347826
+    },
+    {
+      "method": "LinearSVC",
+      "val_acc": 0.8067114093959732,
+      "val_macro_f1": 0.2976721149083705,
+      "train_acc": 0.8065166274773262,
+      "vector_f1": 0.8930163447251115,
+      "graph_f1": 0.0,
+      "hybrid_f1": 0.0
+    },
+    {
+      "method": "RandomForest",
+      "val_acc": 0.8067114093959732,
+      "val_macro_f1": 0.2976721149083705,
+      "train_acc": 1.0,
+      "vector_f1": 0.8930163447251115,
+      "graph_f1": 0.0,
+      "hybrid_f1": 0.0
+    }
+  ]
+}

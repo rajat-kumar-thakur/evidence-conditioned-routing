@@ -159,10 +159,52 @@ def download_2wikimultihopqa():
                 # Delete old corrupted file if exists
                 if filepath.exists():
                     filepath.unlink()
-                urllib.request.urlretrieve(url, filepath)
-                print(f"  Saved to {filepath} ({filepath.stat().st_size:,} bytes)")
+
+                # Download to temp file first
+                tmp_path = filepath.with_suffix(".tmp")
+                urllib.request.urlretrieve(url, tmp_path)
+                print(f"  Downloaded {tmp_path.stat().st_size:,} bytes")
+
+                # Check if downloaded file is a ZIP archive
+                import zipfile
+                if zipfile.is_zipfile(tmp_path):
+                    print(f"  Extracting ZIP archive...")
+                    with zipfile.ZipFile(tmp_path, 'r') as zf:
+                        # Find JSON file inside the ZIP
+                        json_members = [m for m in zf.namelist()
+                                        if m.endswith('.json') and not m.startswith('__MACOSX')]
+                        if json_members:
+                            # Extract the first matching JSON
+                            target = json_members[0]
+                            print(f"  Extracting {target} from ZIP...")
+                            with zf.open(target) as src, open(filepath, 'wb') as dst:
+                                import shutil
+                                shutil.copyfileobj(src, dst)
+                        else:
+                            # No JSON inside — maybe nested data/ dir
+                            all_files = [m for m in zf.namelist() if not m.startswith('__MACOSX')]
+                            print(f"  ZIP contents: {all_files[:10]}")
+                            zf.extractall(data_dir, members=all_files)
+                    tmp_path.unlink()
+                else:
+                    # Not a ZIP — rename directly
+                    tmp_path.rename(filepath)
+
+                if filepath.exists():
+                    print(f"  Saved to {filepath} ({filepath.stat().st_size:,} bytes)")
+                else:
+                    # Check if extracted to a subdirectory
+                    alt_path = data_dir / "data" / filename
+                    if alt_path.exists():
+                        alt_path.rename(filepath)
+                        print(f"  Saved to {filepath} ({filepath.stat().st_size:,} bytes)")
+
             except Exception as e:
                 print(f"  Failed to download {filename}: {e}")
+                # Clean up temp files
+                for p in [filepath.with_suffix(".tmp"), filepath]:
+                    if p.exists():
+                        p.unlink()
                 raise RuntimeError(f"Could not download 2WikiMultiHopQA: {e}")
 
     return data_dir

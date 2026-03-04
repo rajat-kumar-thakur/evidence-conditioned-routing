@@ -1,0 +1,19 @@
+{
+  "trained_at": "2026-03-05T01:19:55.199811",
+  "best_classifier": "LogisticRegression",
+  "best_val_macro_f1": 0.3727090982992638,
+  "train_size": 2977,
+  "val_size": 745,
+  "input_dim": 411,
+  "train_label_distribution": {
+    "VECTOR": 2401,
+    "GRAPH": 448,
+    "HYBRID": 128
+  },
+  "classifiers_tested": [
+    "LogisticRegression",
+    "LinearSVC",
+    "RandomForest",
+    "GradientBoosting"
+  ]
+}
