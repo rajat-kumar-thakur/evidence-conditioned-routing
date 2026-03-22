@@ -1,0 +1,186 @@
+{
+  "thresholds": [
+    {
+      "threshold": 0.05,
+      "accuracy": 0.19328859060402684,
+      "macro_f1": 0.16197975253093364,
+      "vec_suf_f1": 0.0,
+      "grp_nd_f1": 0.32395950506186727,
+      "pct_routed_graph": 1.0,
+      "approx_avg_latency_ms": 500.0
+    },
+    {
+      "threshold": 0.1,
+      "accuracy": 0.19731543624161074,
+      "macro_f1": 0.16749510412150748,
+      "vec_suf_f1": 0.009933774834437087,
+      "grp_nd_f1": 0.32505643340857787,
+      "pct_routed_graph": 0.9959731543624161,
+      "approx_avg_latency_ms": 498.19
+    },
+    {
+      "threshold": 0.15,
+      "accuracy": 0.21476510067114093,
+      "macro_f1": 0.19164275552769272,
+      "vec_suf_f1": 0.05492730210016155,
+      "grp_nd_f1": 0.3283582089552239,
+      "pct_routed_graph": 0.9758389261744966,
+      "approx_avg_latency_ms": 489.13
+    },
+    {
+      "threshold": 0.2,
+      "accuracy": 0.24161073825503357,
+      "macro_f1": 0.2282567044539906,
+      "vec_suf_f1": 0.1267387944358578,
+      "grp_nd_f1": 0.32977461447212336,
+      "pct_routed_graph": 0.938255033557047,
+      "approx_avg_latency_ms": 472.21
+    },
+    {
+      "threshold": 0.25,
+      "accuracy": 0.28993288590604027,
+      "macro_f1": 0.2861826197363202,
+      "vec_suf_f1": 0.23444283646888567,
+      "grp_nd_f1": 0.3379224030037547,
+      "pct_routed_graph": 0.8791946308724832,
+      "approx_avg_latency_ms": 445.64
+    },
+    {
+      "threshold": 0.3,
+      "accuracy": 0.3785234899328859,
+      "macro_f1": 0.37737477008164244,
+      "vec_suf_f1": 0.4041184041184041,
+      "grp_nd_f1": 0.3506311360448808,
+      "pct_routed_graph": 0.763758389261745,
+      "approx_avg_latency_ms": 393.69
+    },
+    {
+      "threshold": 0.35,
+      "accuracy": 0.4738255033557047,
+      "macro_f1": 0.4559612518628912,
+      "vec_suf_f1": 0.5545454545454546,
+      "grp_nd_f1": 0.35737704918032787,
+      "pct_routed_graph": 0.625503355704698,
+      "approx_avg_latency_ms": 331.48
+    },
+    {
+      "threshold": 0.4,
+      "accuracy": 0.5476510067114094,
+      "macro_f1": 0.4999950211600697,
+      "vec_suf_f1": 0.6543589743589744,
+      "grp_nd_f1": 0.34563106796116505,
+      "pct_routed_graph": 0.49798657718120803,
+      "approx_avg_latency_ms": 274.09
+    },
+    {
+      "threshold": 0.45,
+      "accuracy": 0.6563758389261745,
+      "macro_f1": 0.5653045967580184,
+      "vec_suf_f1": 0.7642725598526704,
+      "grp_nd_f1": 0.36633663366336633,
+      "pct_routed_graph": 0.348993288590604,
+      "approx_avg_latency_ms": 207.05
+    },
+    {
+      "threshold": 0.5,
+      "accuracy": 0.738255033557047,
+      "macro_f1": 0.5920490636293944,
+      "vec_suf_f1": 0.836272040302267,
+      "grp_nd_f1": 0.34782608695652173,
+      "pct_routed_graph": 0.2080536912751678,
+      "approx_avg_latency_ms": 143.62
+    },
+    {
+      "threshold": 0.55,
+      "accuracy": 0.7624161073825504,
+      "macro_f1": 0.5465892328481685,
+      "vec_suf_f1": 0.8594122319301033,
+      "grp_nd_f1": 0.23376623376623376,
+      "pct_routed_graph": 0.11677852348993288,
+      "approx_avg_latency_ms": 102.55
+    },
+    {
+      "threshold": 0.6,
+      "accuracy": 0.7865771812080536,
+      "macro_f1": 0.5000400964001874,
+      "vec_suf_f1": 0.878533231474408,
+      "grp_nd_f1": 0.12154696132596685,
+      "pct_routed_graph": 0.049664429530201344,
+      "approx_avg_latency_ms": 72.35
+    },
+    {
+      "threshold": 0.65,
+      "accuracy": 0.8013422818791947,
+      "macro_f1": 0.4514427860696517,
+      "vec_suf_f1": 0.8895522388059701,
+      "grp_nd_f1": 0.013333333333333334,
+      "pct_routed_graph": 0.008053691275167786,
+      "approx_avg_latency_ms": 53.62
+    },
+    {
+      "threshold": 0.7,
+      "accuracy": 0.8053691275167785,
+      "macro_f1": 0.44609665427509293,
+      "vec_suf_f1": 0.8921933085501859,
+      "grp_nd_f1": 0.0,
+      "pct_routed_graph": 0.0013422818791946308,
+      "approx_avg_latency_ms": 50.6
+    },
+    {
+      "threshold": 0.75,
+      "accuracy": 0.8067114093959732,
+      "macro_f1": 0.44650817236255574,
+      "vec_suf_f1": 0.8930163447251115,
+      "grp_nd_f1": 0.0,
+      "pct_routed_graph": 0.0,
+      "approx_avg_latency_ms": 50.0
+    },
+    {
+      "threshold": 0.8,
+      "accuracy": 0.8067114093959732,
+      "macro_f1": 0.44650817236255574,
+      "vec_suf_f1": 0.8930163447251115,
+      "grp_nd_f1": 0.0,
+      "pct_routed_graph": 0.0,
+      "approx_avg_latency_ms": 50.0
+    },
+    {
+      "threshold": 0.85,
+      "accuracy": 0.8067114093959732,
+      "macro_f1": 0.44650817236255574,
+      "vec_suf_f1": 0.8930163447251115,
+      "grp_nd_f1": 0.0,
+      "pct_routed_graph": 0.0,
+      "approx_avg_latency_ms": 50.0
+    },
+    {
+      "threshold": 0.9,
+      "accuracy": 0.8067114093959732,
+      "macro_f1": 0.44650817236255574,
+      "vec_suf_f1": 0.8930163447251115,
+      "grp_nd_f1": 0.0,
+      "pct_routed_graph": 0.0,
+      "approx_avg_latency_ms": 50.0
+    },
+    {
+      "threshold": 0.95,
+      "accuracy": 0.8067114093959732,
+      "macro_f1": 0.44650817236255574,
+      "vec_suf_f1": 0.8930163447251115,
+      "grp_nd_f1": 0.0,
+      "pct_routed_graph": 0.0,
+      "approx_avg_latency_ms": 50.0
+    }
+  ],
+  "best_threshold": 0.5,
+  "best_macro_f1": 0.5920490636293944,
+  "best_accuracy": 0.738255033557047,
+  "best_approx_latency_ms": 143.62,
+  "num_thresholds": 19,
+  "num_val_samples": 745,
+  "input_dim": 411,
+  "label_names": [
+    "VECTOR_SUFFICIENT",
+    "GRAPH_NEEDED"
+  ]
+}

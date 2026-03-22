@@ -1,0 +1,329 @@
+{
+  "description": "Per-partition F1/EM scores for each method on HotpotQA",
+  "partitions": {
+    "all": {
+      "Vector RAG": {
+        "f1": 0.6001,
+        "em": 0.5246,
+        "count": 5000
+      },
+      "Graph RAG": {
+        "f1": 0.5389,
+        "em": 0.4702,
+        "count": 5000
+      },
+      "Hybrid": {
+        "f1": 0.6595,
+        "em": 0.5804,
+        "count": 5000
+      },
+      "AdaptiveRAG": {
+        "f1": 0.6211,
+        "em": 0.5428,
+        "count": 5000
+      },
+      "Oracle": {
+        "f1": 0.6974,
+        "em": 0.6178,
+        "count": 5000
+      }
+    },
+    "bridge/easy": {
+      "Vector RAG": {
+        "f1": 0.7168,
+        "em": 0.605,
+        "count": 833
+      },
+      "Graph RAG": {
+        "f1": 0.7202,
+        "em": 0.6038,
+        "count": 833
+      },
+      "Hybrid": {
+        "f1": 0.7721,
+        "em": 0.6471,
+        "count": 833
+      },
+      "AdaptiveRAG": {
+        "f1": 0.7326,
+        "em": 0.6182,
+        "count": 833
+      },
+      "Oracle": {
+        "f1": 0.7985,
+        "em": 0.6843,
+        "count": 833
+      }
+    },
+    "bridge/hard": {
+      "Vector RAG": {
+        "f1": 0.4938,
+        "em": 0.3893,
+        "count": 691
+      },
+      "Graph RAG": {
+        "f1": 0.4506,
+        "em": 0.3546,
+        "count": 691
+      },
+      "Hybrid": {
+        "f1": 0.5508,
+        "em": 0.437,
+        "count": 691
+      },
+      "AdaptiveRAG": {
+        "f1": 0.512,
+        "em": 0.3994,
+        "count": 691
+      },
+      "Oracle": {
+        "f1": 0.5946,
+        "em": 0.4761,
+        "count": 691
+      }
+    },
+    "bridge/medium": {
+      "Vector RAG": {
+        "f1": 0.5386,
+        "em": 0.4872,
+        "count": 2533
+      },
+      "Graph RAG": {
+        "f1": 0.5065,
+        "em": 0.4548,
+        "count": 2533
+      },
+      "Hybrid": {
+        "f1": 0.6154,
+        "em": 0.563,
+        "count": 2533
+      },
+      "AdaptiveRAG": {
+        "f1": 0.5759,
+        "em": 0.5207,
+        "count": 2533
+      },
+      "Oracle": {
+        "f1": 0.6581,
+        "em": 0.6032,
+        "count": 2533
+      }
+    },
+    "comparison/easy": {
+      "Vector RAG": {
+        "f1": 0.6511,
+        "em": 0.5398,
+        "count": 176
+      },
+      "Graph RAG": {
+        "f1": 0.4682,
+        "em": 0.3807,
+        "count": 176
+      },
+      "Hybrid": {
+        "f1": 0.6164,
+        "em": 0.5057,
+        "count": 176
+      },
+      "AdaptiveRAG": {
+        "f1": 0.6203,
+        "em": 0.5227,
+        "count": 176
+      },
+      "Oracle": {
+        "f1": 0.7015,
+        "em": 0.5795,
+        "count": 176
+      }
+    },
+    "comparison/hard": {
+      "Vector RAG": {
+        "f1": 0.6711,
+        "em": 0.5699,
+        "count": 186
+      },
+      "Graph RAG": {
+        "f1": 0.4459,
+        "em": 0.3763,
+        "count": 186
+      },
+      "Hybrid": {
+        "f1": 0.6761,
+        "em": 0.5753,
+        "count": 186
+      },
+      "AdaptiveRAG": {
+        "f1": 0.6471,
+        "em": 0.5538,
+        "count": 186
+      },
+      "Oracle": {
+        "f1": 0.7003,
+        "em": 0.5968,
+        "count": 186
+      }
+    },
+    "comparison/medium": {
+      "Vector RAG": {
+        "f1": 0.7893,
+        "em": 0.7143,
+        "count": 581
+      },
+      "Graph RAG": {
+        "f1": 0.5763,
+        "em": 0.5404,
+        "count": 581
+      },
+      "Hybrid": {
+        "f1": 0.8274,
+        "em": 0.7556,
+        "count": 581
+      },
+      "AdaptiveRAG": {
+        "f1": 0.7796,
+        "em": 0.704,
+        "count": 581
+      },
+      "Oracle": {
+        "f1": 0.8438,
+        "em": 0.7728,
+        "count": 581
+      }
+    },
+    "level:easy": {
+      "Vector RAG": {
+        "f1": 0.7054,
+        "em": 0.5937,
+        "count": 1009
+      },
+      "Graph RAG": {
+        "f1": 0.6762,
+        "em": 0.5649,
+        "count": 1009
+      },
+      "Hybrid": {
+        "f1": 0.7449,
+        "em": 0.6224,
+        "count": 1009
+      },
+      "AdaptiveRAG": {
+        "f1": 0.713,
+        "em": 0.6016,
+        "count": 1009
+      },
+      "Oracle": {
+        "f1": 0.7815,
+        "em": 0.666,
+        "count": 1009
+      }
+    },
+    "level:hard": {
+      "Vector RAG": {
+        "f1": 0.5314,
+        "em": 0.4276,
+        "count": 877
+      },
+      "Graph RAG": {
+        "f1": 0.4496,
+        "em": 0.3592,
+        "count": 877
+      },
+      "Hybrid": {
+        "f1": 0.5774,
+        "em": 0.4664,
+        "count": 877
+      },
+      "AdaptiveRAG": {
+        "f1": 0.5407,
+        "em": 0.4322,
+        "count": 877
+      },
+      "Oracle": {
+        "f1": 0.617,
+        "em": 0.5017,
+        "count": 877
+      }
+    },
+    "level:medium": {
+      "Vector RAG": {
+        "f1": 0.5854,
+        "em": 0.5295,
+        "count": 3114
+      },
+      "Graph RAG": {
+        "f1": 0.5196,
+        "em": 0.4708,
+        "count": 3114
+      },
+      "Hybrid": {
+        "f1": 0.6549,
+        "em": 0.5989,
+        "count": 3114
+      },
+      "AdaptiveRAG": {
+        "f1": 0.6139,
+        "em": 0.5549,
+        "count": 3114
+      },
+      "Oracle": {
+        "f1": 0.6928,
+        "em": 0.6349,
+        "count": 3114
+      }
+    },
+    "type:bridge": {
+      "Vector RAG": {
+        "f1": 0.5676,
+        "em": 0.4947,
+        "count": 4057
+      },
+      "Graph RAG": {
+        "f1": 0.5409,
+        "em": 0.4683,
+        "count": 4057
+      },
+      "Hybrid": {
+        "f1": 0.6366,
+        "em": 0.5588,
+        "count": 4057
+      },
+      "AdaptiveRAG": {
+        "f1": 0.5972,
+        "em": 0.5201,
+        "count": 4057
+      },
+      "Oracle": {
+        "f1": 0.6761,
+        "em": 0.5982,
+        "count": 4057
+      }
+    },
+    "type:comparison": {
+      "Vector RAG": {
+        "f1": 0.7402,
+        "em": 0.6532,
+        "count": 943
+      },
+      "Graph RAG": {
+        "f1": 0.5304,
+        "em": 0.4783,
+        "count": 943
+      },
+      "Hybrid": {
+        "f1": 0.7582,
+        "em": 0.6734,
+        "count": 943
+      },
+      "AdaptiveRAG": {
+        "f1": 0.7238,
+        "em": 0.6405,
+        "count": 943
+      },
+      "Oracle": {
+        "f1": 0.7889,
+        "em": 0.702,
+        "count": 943
+      }
+    }
+  }
+}

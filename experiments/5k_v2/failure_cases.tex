@@ -1,0 +1,21 @@
+\begin{table*}[htbp]
+\centering
+\caption{Representative router misclassifications. FP = false positive (predicted \textsc{Graph\_Needed} but vector retrieval sufficed); FN = false negative (predicted \textsc{Vector\_Sufficient} but graph retrieval was needed). Confidence is the softmax probability assigned to the \emph{predicted} (incorrect) class.}
+\label{tab:failure-cases}
+\small
+\begin{tabular}{clp{6.5cm}llr}
+\toprule
+\# & Type & Question & Q-Type & Level & Conf. \\
+\midrule
+  1 & FN & Which New England university has a larger main campus, University of Har... & Comparison & Hard & 0.855 \\
+  2 & FN & Which football team that was relegated to Tercera División in the 1962–6... & Bridge & Medium & 0.676 \\
+  3 & FN & The song "Your Mother Should Know" is based on a line from a film releas... & Bridge & Medium & 0.586 \\
+  4 & FN & Hawaiian tropical dry forests have a dominant tree species of which tree... & Bridge & Hard & 0.502 \\
+\midrule
+  5 & FP & Julia Alexandrovna Kourotchkina was crowned as which national Beauty pag... & Bridge & Medium & 0.714 \\
+  6 & FP & What American actor born in 1974 plays a character in commercials for Ol... & Bridge & Medium & 0.576 \\
+  7 & FP & Are Fran Healy and Jas Mann both Scottish? & Comparison & Medium & 0.540 \\
+  8 & FP & Which 2004 novel by Judith Guest recounts the murder committed by John N... & Bridge & Medium & 0.501 \\
+\bottomrule
+\end{tabular}
+\end{table*}
