@@ -1,0 +1,41 @@
+{
+  "method": "HeuristicBaseline",
+  "val_size": 745,
+  "accuracy": 0.487248322147651,
+  "macro_f1": 0.40636211931581145,
+  "vs_f1": 0.6254901960784314,
+  "gn_f1": 0.18723404255319148,
+  "vs_recall": 0.5307820299500832,
+  "gn_recall": 0.3055555555555556,
+  "routing_distribution": {
+    "VECTOR": 419,
+    "GRAPH": 326
+  },
+  "classification_report": {
+    "VECTOR_SUFFICIENT": {
+      "precision": 0.7613365155131265,
+      "recall": 0.5307820299500832,
+      "f1-score": 0.6254901960784314,
+      "support": 601.0
+    },
+    "GRAPH_NEEDED": {
+      "precision": 0.13496932515337423,
+      "recall": 0.3055555555555556,
+      "f1-score": 0.18723404255319148,
+      "support": 144.0
+    },
+    "accuracy": 0.487248322147651,
+    "macro avg": {
+      "precision": 0.4481529203332504,
+      "recall": 0.4181687927528194,
+      "f1-score": 0.40636211931581145,
+      "support": 745.0
+    },
+    "weighted avg": {
+      "precision": 0.6402668840878858,
+      "recall": 0.487248322147651,
+      "f1-score": 0.5407802818399958,
+      "support": 745.0
+    }
+  }
+}
