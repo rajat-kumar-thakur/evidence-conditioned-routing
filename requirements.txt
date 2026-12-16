@@ -15,7 +15,8 @@ python-igraph>=0.11.0
 leidenalg>=0.10.0
 
 # LLM API
-openai>=1.0.0
+openai>=3.70.0  # Decisions API
+google-genai>=3.10.0  # Gemini Decisions API
 
 # Data Processing
 pandas>=2.0.0
@@ -36,3 +37,6 @@ python-dotenv>=1.0.0
 # Visualization (for paper)
 matplotlib>=3.7.0
 seaborn>=0.12.0
+
+# tests
+pytest>=9.0
