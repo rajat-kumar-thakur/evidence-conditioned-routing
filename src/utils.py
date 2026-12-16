@@ -85,9 +85,14 @@ def resolve_max_tokens_param(model: str) -> str:
     if not model:
         return "max_tokens"
     model_lower = model.lower()
-    if model_lower.startswith(("gpt-5", "o1", "o3")):
+    if model_lower.startswith(("gpt-5", "gpt-6", "o1", "o3")):
         return "max_completion_tokens"
     return "max_tokens"
+
+
+def supports_temperature(model: str) -> bool:
+    """gpt-6 models only accept the default temperature (requests with temperature=0 return HTTP 400)."""
+    return not (model or "").lower().startswith("gpt-6")
 
 
 def apply_max_tokens_param(params: Dict[str, Any], model: str, max_tokens: int) -> Dict[str, Any]:

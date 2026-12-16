@@ -27,7 +27,7 @@ from .config import (
     GRAPH_LLM_WORKERS, GRAPH_LLM_MAX_RETRIES, GRAPH_LLM_RETRY_BACKOFF,
     GRAPH_SUMMARY_WORKERS
 )
-from .utils import chunk_text, format_context, apply_max_tokens_param
+from .utils import chunk_text, format_context, apply_max_tokens_param, supports_temperature
 
 
 # --- Stop words for fuzzy entity matching ---
@@ -179,7 +179,7 @@ class GraphRAG:
                 "messages": [{"role": "user", "content": prompt}]
             }
             params = apply_max_tokens_param(params, self.llm_model, 1024)
-            if LLM_TEMPERATURE is not None:
+            if LLM_TEMPERATURE is not None and supports_temperature(self.llm_model):
                 params["temperature"] = LLM_TEMPERATURE
 
             response = self._chat_completion_with_retries(params)
@@ -338,7 +338,7 @@ class GraphRAG:
                 "messages": [{"role": "user", "content": prompt}]
             }
             params = apply_max_tokens_param(params, self.llm_model, 200)
-            if LLM_TEMPERATURE is not None:
+            if LLM_TEMPERATURE is not None and supports_temperature(self.llm_model):
                 params["temperature"] = LLM_TEMPERATURE
 
             response = self._chat_completion_with_retries(params)
@@ -607,7 +607,7 @@ class GraphRAG:
                 "messages": [{"role": "user", "content": prompt}]
             }
             params = apply_max_tokens_param(params, self.llm_model, LLM_MAX_TOKENS)
-            if LLM_TEMPERATURE is not None:
+            if LLM_TEMPERATURE is not None and supports_temperature(self.llm_model):
                 params["temperature"] = LLM_TEMPERATURE
 
             response = self._chat_completion_with_retries(params)
@@ -1167,7 +1167,7 @@ Answer (be concise):"""
             "messages": [{"role": "user", "content": prompt}]
         }
         params = apply_max_tokens_param(params, self.llm_model, LLM_MAX_TOKENS)
-        if LLM_TEMPERATURE is not None:
+        if LLM_TEMPERATURE is not None and supports_temperature(self.llm_model):
             params["temperature"] = LLM_TEMPERATURE
 
         response = self.client.chat.completions.create(**params)

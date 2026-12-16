@@ -120,50 +120,97 @@ def dry_run_profile(num_queries: int) -> dict:
 # ---------------------------------------------------------------------------
 # Live profiling
 # ---------------------------------------------------------------------------
-def live_profile(queries: list) -> dict:
+def live_profile(
+    queries: list,
+    collection: str,
+    graph_cache: str,
+    llm_model: str,
+    warmup: int = 3,
+    time_routers: bool = True,
+) -> tuple:
     """
-    Time actual RAG pipeline calls for each query.
+    Time the real pipelines, one query at a time (no concurrency).
 
-    Requires:
-        - OPENAI_API_KEY set in environment
-        - ChromaDB index built (run scripts/build_rag_indices.py first)
-        - SpaCy model downloaded
+    Per query: Vector, Graph and Hybrid RAG (retrieval and generation timed separately),
+    and optionally the routers: MLP feature extraction + inference, and the decision
+    models with the query alone and with the vector passages. The first ``warmup``
+    queries are run but not recorded (connection setup, lazy model loading).
+
+    Requires OPENAI_API_KEY (and GEMINI_API_KEY for the Gemini router), the Chroma
+    collection, the pickled graph cache, and spaCy ``en_core_web_lg``.
     """
     from src.vector_rag import VectorRAG
     from src.graph_rag import GraphRAG
     from src.hybrid_rag import HybridRAG
+    from src.retrieval_features import load_graph_cache
 
-    print("Initializing RAG pipelines...")
-    vector_rag = VectorRAG()
-    graph_rag = GraphRAG()
+    print(f"Initializing RAG pipelines (collection={collection}, generator={llm_model})...")
+    vector_rag = VectorRAG(collection_name=collection, llm_model=llm_model)
+    if vector_rag.collection.count() == 0:
+        raise RuntimeError(f"Chroma collection '{collection}' is empty")
+    graph_rag = GraphRAG(llm_model=llm_model)
+    if not load_graph_cache(graph_rag, graph_cache):
+        raise RuntimeError(f"graph cache not found: {graph_cache}")
     hybrid_rag = HybridRAG(vector_rag=vector_rag, graph_rag=graph_rag)
 
-    methods = {
-        "vector_rag": {"retrieval_ms": [], "generation_ms": [], "total_ms": []},
-        "graph_rag": {"retrieval_ms": [], "generation_ms": [], "total_ms": []},
-        "hybrid_rag": {"retrieval_ms": [], "generation_ms": [], "total_ms": []},
-    }
+    methods = {name: {"retrieval_ms": [], "generation_ms": [], "total_ms": []}
+               for name in ("vector_rag", "graph_rag", "hybrid_rag")}
+    pipelines = [("vector_rag", vector_rag), ("graph_rag", graph_rag), ("hybrid_rag", hybrid_rag)]
 
-    pipelines = [
-        ("vector_rag", vector_rag),
-        ("graph_rag", graph_rag),
-        ("hybrid_rag", hybrid_rag),
-    ]
+    routers = {}
+    if time_routers:
+        import torch
+        from src.features import FeatureExtractor
+        from src.router import AdaptiveRouter
+        from src.decision_clients import make_client
+        from src.decision_prompts import build_evidence_input, build_query_input, question_set
+
+        extractor = FeatureExtractor()
+        mlp = AdaptiveRouter()
+        mlp.load(str(EXPERIMENTS_DIR / "5k_v2" / "router_binary_smote_focal.pt"))
+        decision_clients = {p: make_client(p) for p in ("openai", "gemini")}
+        routers = {"mlp_features_ms": [], "mlp_inference_ms": []}
+        for p in decision_clients:
+            routers[f"{p}_query_ms"] = []
+            routers[f"{p}_evidence_ms"] = []
 
     total = len(queries)
     for idx, sample in enumerate(queries, 1):
         question = sample["question"]
+        record = idx > warmup
         if idx % 10 == 0 or idx == 1:
-            print(f"  Query {idx}/{total}: {question[:60]}...")
+            print(f"  Query {idx}/{total}{'' if record else ' (warm-up)'}: {question[:60]}...", flush=True)
 
+        vector_context = None
         for method_name, pipeline in pipelines:
             result = pipeline.query(question)
             timing = result["timing"]
-            methods[method_name]["retrieval_ms"].append(timing["retrieval_ms"])
-            methods[method_name]["generation_ms"].append(timing["generation_ms"])
-            methods[method_name]["total_ms"].append(timing["total_ms"])
+            if method_name == "vector_rag":
+                vector_context = result["context"]
+            if record:
+                methods[method_name]["retrieval_ms"].append(timing["retrieval_ms"])
+                methods[method_name]["generation_ms"].append(timing["generation_ms"])
+                methods[method_name]["total_ms"].append(timing["total_ms"])
 
-    return methods
+        if time_routers:
+            t0 = time.perf_counter()
+            feats = extractor.extract_features(question)
+            t1 = time.perf_counter()
+            with torch.no_grad():
+                mlp.model.predict_proba(torch.FloatTensor(feats[None, :]).to(next(mlp.model.parameters()).device))
+            t2 = time.perf_counter()
+            timings = {"mlp_features_ms": (t1 - t0) * 1000, "mlp_inference_ms": (t2 - t1) * 1000}
+            for p, client in decision_clients.items():
+                res_q = client.ask(build_query_input(question), question_set("query"))
+                res_e = client.ask(build_evidence_input(question, vector_context or ""), question_set("evidence"))
+                timings[f"{p}_query_ms"] = res_q.latency_ms if res_q.error is None else None
+                timings[f"{p}_evidence_ms"] = res_e.latency_ms if res_e.error is None else None
+            if record:
+                for k, v in timings.items():
+                    if v is not None:
+                        routers[k].append(v)
+
+    return methods, routers
 
 
 # ---------------------------------------------------------------------------
@@ -216,13 +263,20 @@ def main():
         default=100,
         help="Number of queries to profile (default: 100).",
     )
+    parser.add_argument("--collection", default="hotpotqa_5000", help="Chroma collection (live mode)")
+    parser.add_argument("--graph-cache", default=None, help="pickled graph cache (live mode)")
+    parser.add_argument("--llm-model", default="gpt-6-luna",
+                        help="generator for live mode (gpt-4.1-nano used for the labels is retired)")
+    parser.add_argument("--warmup", type=int, default=3, help="unrecorded warm-up queries (live mode)")
+    parser.add_argument("--no-routers", action="store_true", help="skip router timing (live mode)")
     args = parser.parse_args()
 
     # Paths
     data_path = PROCESSED_DATA_DIR / "hotpotqa_5000.json"
     output_dir = EXPERIMENTS_DIR / "5k_v2"
     output_dir.mkdir(parents=True, exist_ok=True)
-    output_path = output_dir / "latency_profile.json"
+    # Live results never overwrite the synthetic file, which is kept as an audit record.
+    output_path = output_dir / ("latency_profile.json" if args.dry_run else "latency_profile_live.json")
 
     mode = "dry-run (synthetic)" if args.dry_run else "live"
     print(f"Latency profiler  |  mode={mode}  |  num_queries={args.num_queries}")
@@ -230,7 +284,15 @@ def main():
     print()
 
     # Load queries (needed for live mode; also used to log count)
-    if data_path.exists():
+    if not args.dry_run:
+        # Live: validation queries of the router split (plus warm-up queries taken first)
+        from src.decision_data import HOTPOT5K, load_items, load_split
+        split = load_split()
+        items = load_items(HOTPOT5K)
+        queries = [items[i] for i in split.val_idx[: args.num_queries + args.warmup]]
+        num_queries = len(queries) - args.warmup
+        print(f"Loaded {len(queries)} validation queries ({args.warmup} warm-up)")
+    elif data_path.exists():
         queries = load_queries(data_path, args.num_queries)
         num_queries = len(queries)
         print(f"Loaded {num_queries} queries from {data_path.name}")
@@ -245,12 +307,16 @@ def main():
 
     # Profile
     print()
+    routers = {}
     if args.dry_run:
         print("Generating synthetic latency data...")
         methods = dry_run_profile(num_queries)
     else:
         print("Running live latency profiling...")
-        methods = live_profile(queries)
+        from src.config import EMBEDDINGS_DIR
+        graph_cache = args.graph_cache or str(EMBEDDINGS_DIR / f"graph_cache_{args.collection}.pkl")
+        methods, routers = live_profile(queries, args.collection, graph_cache, args.llm_model,
+                                        warmup=args.warmup, time_routers=not args.no_routers)
 
     # Compute statistics
     print("\nComputing statistics...")
@@ -270,7 +336,8 @@ def main():
         "mode": "dry_run" if args.dry_run else "live",
         "num_queries": num_queries,
         "statistics": statistics,
-        "costs": costs,
+        # The symbolic cost constants assume gpt-4.1-nano; they are only kept for dry runs.
+        "costs": costs if args.dry_run else None,
         "raw_timings": {
             name: {
                 "retrieval_ms": timings["retrieval_ms"],
@@ -280,6 +347,22 @@ def main():
             for name, timings in methods.items()
         },
     }
+    if not args.dry_run:
+        import datetime
+        import platform
+        output["environment"] = {
+            "date": datetime.datetime.now().isoformat(timespec="seconds"),
+            "platform": platform.platform(),
+            "processor": platform.processor(),
+            "python": platform.python_version(),
+            "generator_model": args.llm_model,
+            "collection": args.collection,
+            "sequential": True,
+            "warmup_excluded": args.warmup,
+            "note": "Client-side wall-clock times; API calls include network round trips from the client machine.",
+        }
+        output["routers"] = {k: percentiles(v) for k, v in routers.items() if v}
+        output["raw_router_timings"] = routers
 
     # Save
     with open(output_path, "w", encoding="utf-8") as f:

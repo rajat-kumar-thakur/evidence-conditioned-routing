@@ -38,7 +38,7 @@ from src.data_loader import (
     load_hotpotqa, load_2wikimultihopqa, load_musique,
     get_corpus_from_samples, save_samples, load_samples,
 )
-from src.utils import compute_f1, compute_exact_match, format_context, resolve_max_tokens_param
+from src.utils import compute_f1, compute_exact_match, format_context, resolve_max_tokens_param, supports_temperature
 from src.baselines import METHOD_VECTOR, METHOD_GRAPH, METHOD_HYBRID
 
 
@@ -342,7 +342,7 @@ def cmd_submit(args):
                     "messages": [{"role": "user", "content": prompt}],
                     max_tokens_key: LLM_MAX_TOKENS,
                 }
-                if LLM_TEMPERATURE is not None:
+                if LLM_TEMPERATURE is not None and supports_temperature(llm_model):
                     body["temperature"] = LLM_TEMPERATURE
 
                 req = {

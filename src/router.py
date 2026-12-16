@@ -4,7 +4,7 @@ Supports both PyTorch MLP and sklearn tree-based classifiers.
 """
 import json
 import joblib
-from typing import Tuple, Optional, Dict, Any, List
+from typing import Tuple, Optional, Dict, Any, List, TYPE_CHECKING
 from pathlib import Path
 import numpy as np
 import torch
@@ -25,7 +25,9 @@ from .config import (
     ROUTER_HIDDEN_DIMS, NUM_CLASSES, NUM_CLASSES_BINARY, BINARY_LABEL_NAMES,
     BATCH_SIZE, LEARNING_RATE, NUM_EPOCHS, EARLY_STOPPING_PATIENCE
 )
-from .features import FeatureExtractor
+
+if TYPE_CHECKING:  # spaCy + sentence-transformers are only needed for live feature extraction
+    from .features import FeatureExtractor
 
 
 class RouterMLP(nn.Module):
@@ -94,7 +96,7 @@ class AdaptiveRouter:
         """
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.model: Optional[RouterMLP] = None
-        self.feature_extractor: Optional[FeatureExtractor] = None
+        self.feature_extractor: Optional["FeatureExtractor"] = None
         self.label_names = ["VECTOR", "GRAPH", "HYBRID"]
 
         if model_path:
@@ -103,6 +105,7 @@ class AdaptiveRouter:
     def _init_feature_extractor(self):
         """Lazy initialization of feature extractor."""
         if self.feature_extractor is None:
+            from .features import FeatureExtractor
             self.feature_extractor = FeatureExtractor()
 
     def train(

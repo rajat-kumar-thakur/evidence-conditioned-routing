@@ -18,7 +18,7 @@ from .config import (
     OPENAI_API_KEY, LLM_MODEL, LLM_TEMPERATURE, LLM_MAX_TOKENS,
     EMBEDDINGS_DIR
 )
-from .utils import chunk_text, format_context, apply_max_tokens_param
+from .utils import chunk_text, format_context, apply_max_tokens_param, supports_temperature
 
 
 class VectorRAG:
@@ -209,7 +209,7 @@ Answer (be concise):"""
             "messages": [{"role": "user", "content": prompt}]
         }
         params = apply_max_tokens_param(params, self.llm_model, LLM_MAX_TOKENS)
-        if LLM_TEMPERATURE is not None:
+        if LLM_TEMPERATURE is not None and supports_temperature(self.llm_model):
             params["temperature"] = LLM_TEMPERATURE
 
         response = self.client.chat.completions.create(**params)
