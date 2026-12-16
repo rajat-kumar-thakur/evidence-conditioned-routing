@@ -1,2 +1,8 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Data files are stored byte for byte so that their checksums (data/MANIFEST.sha256) hold on every platform
+data/** -text
+*.gz binary
+*.npy binary
+*.pt binary

@@ -1,0 +1,26 @@
+{
+  "generated_at": "2026-03-03T13:49:04.446729",
+  "method": "batch_api",
+  "batch_id": "batch_69a67db6cbc48190ab699394c06215ff",
+  "llm_model": "gpt-5.2-2025-12-11",
+  "llm_temperature": 0,
+  "llm_max_tokens": 512,
+  "vector_embedding_model": "text-embedding-ada-002",
+  "vector_top_k": 10,
+  "graph_hops": 2,
+  "chunk_size": 256,
+  "chunk_overlap": 0,
+  "shuffle_seed": 42,
+  "actual_labels_generated": 5000,
+  "label_distribution": {
+    "VECTOR": 3112,
+    "GRAPH": 569,
+    "HYBRID": 129,
+    "UNSURE": 1190
+  },
+  "avg_f1": {
+    "vector": 0.6001,
+    "graph": 0.5389,
+    "hybrid": 0.6595
+  }
+}

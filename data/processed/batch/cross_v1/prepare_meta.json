@@ -1,0 +1,11 @@
+{
+  "tag": "cross_v1",
+  "datasets": [
+    "2wikimultihopqa"
+  ],
+  "samples_per_dataset": 200,
+  "vector_top_k": 10,
+  "graph_max_docs": 10,
+  "hybrid_max_docs": 12,
+  "prepared_at": "2026-03-04T18:56:18.587896"
+}

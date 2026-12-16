@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite it as below."
+title: "Evidence-conditioned routing between vector and graph retrieval: code and data"
+version: 1.0.0
+date-released: 2026-12-16
+license: MIT
+repository-code: "https://github.com/rajat-kumar-thakur/evidence-conditioned-routing"
+abstract: >-
+  Code, data and results for routing multi-hop questions between a vector
+  retrieval backend and a graph-augmented hybrid backend, comparing query-only
+  routers (an MLP over query features and two calibrated decision models) with
+  routers that also read the passages returned by vector retrieval.
+keywords:
+  - retrieval-augmented generation
+  - knowledge graphs
+  - query routing
+  - multi-hop question answering
+authors:
+  - family-names: Thakur
+    given-names: Rajat Kumar
+    affiliation: "Indian Institute of Information Technology Vadodara, International Campus Diu"
+  - family-names: Gupta
+    given-names: Deepika
+    affiliation: "Indian Institute of Information Technology Vadodara, International Campus Diu"
