@@ -9,7 +9,7 @@ repository-code: "https://github.com/rajat-kumar-thakur/evidence-conditioned-rou
 abstract: >-
   Code, data and results for routing multi-hop questions between a vector
   retrieval backend and a graph-augmented hybrid backend, comparing query-only
-  routers (an MLP over query features and two calibrated decision models) with
+  routers (an MLP over query features and two commercial decision models) with
   routers that also read the passages returned by vector retrieval.
 keywords:
   - retrieval-augmented generation
