@@ -1,0 +1,50 @@
+\begin{table*}[!tp]
+\centering
+\footnotesize
+\caption{Exact routing questions sent to GPT-6 Luna and Gemini Decision 2.}
+\label{tab:s0}
+\begin{tabular}{p{0.27\linewidth}p{0.65\linewidth}}
+\toprule
+Name & Wording \\
+\midrule
+\multicolumn{2}{l}{\emph{Zero-shot, question only (input: the question)}} \\
+{\scriptsize\texttt{graph\_needed\_mechanism}} & A question-answering system can gather evidence in one of two ways. (A) Similarity search returns the ten text passages whose wording is most similar to the question. (B) Knowledge-graph traversal finds the entities named in the question and follows relations between entities for up to two hops, collecting the facts attached to the connected entities. Would method B give better evidence for answering this question than method A? Answer yes only if the facts needed are unlikely to appear in passages that resemble the question's wording, for example because an entity the question does not name must be found first. \\
+{\scriptsize\texttt{graph\_needed\_bridge}} & Does answering this question require first identifying an intermediate entity that the question does not name, and then looking up a second fact about that entity? \\
+{\scriptsize\texttt{graph\_needed\_direct}} & Would passages retrieved only by their similarity to this question's wording be insufficient to answer it, so that following links between entities across several documents is needed? \\
+\midrule
+\multicolumn{2}{l}{\emph{Evidence-conditioned (input: the question and its 10 vector passages)}} \\
+{\scriptsize\texttt{evidence\_sufficient}} & Do the retrieved passages contain every fact needed to answer the question correctly? Answer yes only if a careful reader could state the correct answer from these passages alone. \\
+{\scriptsize\texttt{graph\_needed\_evidence}} & These passages were found by similarity search. Would collecting additional facts by following links between entities in a knowledge graph be needed to answer the question correctly? \\
+\bottomrule
+\end{tabular}
+
+\par\smallskip\parbox{\linewidth}{\footnotesize\linespread{1}\selectfont Inputs begin with ``Question: ...''; evidence inputs add ``Passages retrieved by similarity search:'' followed by the passages. Prompt version v1. OpenAI requests use question type \texttt{predicate}, Gemini requests type \texttt{noul}; each returns the probability that the statement is true. No bold: descriptive table. ``--'': not applicable; n.m.: not measured.}
+\end{table*}
+
+\begin{table*}[!tp]
+\centering
+\footnotesize
+\caption{Exact few-shot and diagnostic questions sent to both decision models.}
+\label{tab:s0b}
+\begin{tabular}{p{0.27\linewidth}p{0.65\linewidth}}
+\toprule
+Name & Wording \\
+\midrule
+\multicolumn{2}{l}{\emph{Few-shot (input: 16 labelled examples, then the question)}} \\
+{\scriptsize\texttt{graph\_needed\_fewshot}} & A question-answering system can gather evidence in one of two ways. (A) Similarity search returns the ten text passages whose wording is most similar to the question. (B) Knowledge-graph traversal finds the entities named in the question and follows relations between entities for up to two hops, collecting the facts attached to the connected entities. The labelled examples show, for earlier questions, whether method B produced a better answer than method A in this system. For the final question, labelled `Question to classify', would method B produce a better answer than method A? \\
+\midrule
+\multicolumn{2}{l}{\emph{Diagnostic judgements used as router features (input: the question)}} \\
+{\scriptsize\texttt{d\_multi\_hop}} & Does answering this question require combining at least two separate facts? \\
+{\scriptsize\texttt{d\_comparison}} & Does the question compare two or more entities, for example asking which is older or whether both share a property? \\
+{\scriptsize\texttt{d\_bridge}} & Does the question refer to an entity only indirectly, for example `the director of film X', so that this entity must be identified before the answer can be found? \\
+{\scriptsize\texttt{d\_two\_entities}} & Does the question explicitly name two or more distinct named entities? \\
+{\scriptsize\texttt{d\_temporal}} & Does the question involve dates, years, durations or the order of events? \\
+{\scriptsize\texttt{d\_numeric}} & Is the expected answer a number, quantity or count? \\
+{\scriptsize\texttt{d\_yes\_no}} & Is this a yes/no question? \\
+{\scriptsize\texttt{d\_single\_passage}} & Could the answer plausibly be found in a single encyclopedia paragraph about one entity that the question names? \\
+{\scriptsize\texttt{d\_relation}} & Does the question ask about a relationship between entities, such as family, membership, authorship or location, rather than an attribute of a single entity? \\
+\bottomrule
+\end{tabular}
+
+\par\smallskip\parbox{\linewidth}{\footnotesize\linespread{1}\selectfont Prompt version v1. OpenAI requests use question type \texttt{predicate}, Gemini requests type \texttt{noul}; each returns the probability that the statement is true. No bold: descriptive table. ``--'': not applicable; n.m.: not measured.}
+\end{table*}

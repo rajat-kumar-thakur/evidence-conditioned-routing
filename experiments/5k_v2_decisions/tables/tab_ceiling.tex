@@ -1,0 +1,36 @@
+\begin{table*}[!tp]
+\caption{Routing quality by what the router observes (HotpotQA validation split, $n{=}745$).}
+\label{tab:ceiling}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Router & Observes & Acc. & Macro-F1 & GN-F1 \\
+\midrule
+\multicolumn{5}{l}{\emph{Question only}} \\
+MLP, \dimd{411} query features (published checkpoint) & $q$ & 0.738 & 0.592 & 0.348 \\
+MLP, \dimd{411}, mean of 5 seeds (clean early stopping) & $q$ & 0.719 & 0.569 & 0.317 \\
+Three-class labels (V/G/H), MLP$^{b}$ & $q$ & 0.672 & 0.376 & -- \\
+Logistic regression, \dimd{411} & $q$ & 0.628 & 0.533 & 0.323 \\
+Gradient boosting, \dimd{411} & $q$ & 0.785 & 0.530 & 0.184 \\
+Rule-based heuristic & $q$ & 0.487 & 0.406 & 0.187 \\
+MLP, 15k training questions$^{a}$ & $q$ & 0.716 & 0.567 & 0.313 \\
+MLP, labels from GPT-5.2 (\dimd{399})$^{a}$ & $q$ & 0.642 & 0.535 & 0.312 \\
+MLP, contrastively fine-tuned encoder (semi-hard) & $q$ & 0.713 & 0.607 & 0.402 \\
+GPT-6 Luna, zero-shot, question only & $q$ & 0.730 & 0.579 & 0.328 \\
+GPT-6 Luna, few-shot, question only & $q$ & 0.660 & 0.544 & 0.314 \\
+Gemini Decision 2, zero-shot, question only & $q$ & 0.722 & 0.581 & 0.339 \\
+Gemini Decision 2, few-shot, question only & $q$ & 0.706 & 0.557 & 0.300 \\
+MLP, query features + GPT-6 Luna judgements & $q$ & 0.736 & 0.596 & 0.358 \\
+MLP, query features + Gemini Decision 2 judgements & $q$ & 0.712 & 0.587 & 0.359 \\
+\midrule
+\multicolumn{5}{l}{\emph{After first-stage retrieval}} \\
+MLP, query features + 10 retrieval probes (\dimd{421}) & $q,\,$stats of $R(q)$ & 0.728 & 0.595 & 0.364 \\
+GPT-6 Luna, evidence-conditioned & $q,\,R_v(q)$ & 0.817 & \textbf{0.720} & \textbf{0.556} \\
+Gemini Decision 2, evidence-conditioned & $q,\,R_v(q)$ & \textbf{0.832} & 0.704 & 0.510 \\
+MLP, 14 GPT-6 Luna judgements incl.\ evidence & $q,\,R_v(q)$ & 0.806 & 0.714 & 0.552 \\
+MLP, 14 Gemini Decision 2 judgements incl.\ evidence & $q,\,R_v(q)$ & 0.800 & 0.695 & 0.517 \\
+\bottomrule
+\end{tabular}}
+
+\par\smallskip\parbox{\linewidth}{\footnotesize\linespread{1}\selectfont Rows are grouped by the information the router uses; $q$: the question, $R_v(q)$: the passages returned by vector retrieval. Thresholds: 0.5 for MLPs and classifiers, tuned on the training split for decision models. Earlier runs are reported from their stored results. $^{a}$Evaluated on the validation split of that run ($n{=}2152$ and $n{=}762$). $^{b}$Three-class macro-F1 on a split stratified on the three-class label, sharing 631 of its 745 validation questions with the main split; not comparable cell by cell and excluded from bolding. All other rows use the same 745 questions. Bold: best value per column. ``--'': not applicable; n.m.: not measured.}
+\end{table*}

@@ -1,0 +1,20 @@
+\begin{table*}[!tp]
+\caption{Answer quality and measured cost of each routing policy on the HotpotQA validation split.}
+\label{tab:decision_cost}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Router & Hyb.\% & QA F1 & Route ms & Latency ms & Saving (\%) & Router \$/1k \\
+\midrule
+Always-Vector & 0.0 & 0.753 & -- & 1596 & 52.2 & -- \\
+Always-Hybrid & 100.0 & 0.832 & -- & 3341 & 0.0 & -- \\
+MLP router, query features & 20.8 & 0.784 & \textbf{22} & \textbf{1981} & \textbf{40.7} & -- \\
+GPT-6 Luna, zero-shot, question only & 20.8 & 0.782 & 194 & 2153 & 35.5 & 0.064 \\
+GPT-6 Luna, evidence-conditioned & 21.7 & \textbf{0.819} & 142 & 2105 & 37.0 & 0.152 \\
+Gemini Decision 2, zero-shot, question only & 22.7 & 0.783 & 358 & 2350 & 29.7 & \textbf{0.034} \\
+Gemini Decision 2, evidence-conditioned & 14.9 & 0.813 & 297 & 2145 & 35.8 & 0.138 \\
+\bottomrule
+\end{tabular}}
+
+\par\smallskip\parbox{\linewidth}{\footnotesize\linespread{1}\selectfont Expected per-question latency of a sequential pipeline built from stage means measured live, in sequence, on 100 validation questions: retrieval 407 (vector), 1562 (graph) and 2026\,ms (hybrid); generation 1189 (vector context) and 1315\,ms (hybrid context) with gpt-6-luna. Route ms: mean routing time measured in the same run. Evidence-conditioned routers always run vector retrieval first; a Graph\_Needed decision adds graph retrieval and hybrid-context generation. Saving: relative to Always-Hybrid. QA F1 uses stored GPT-5.2 generations. Router \$/1k: decision-model API fee per thousand questions at the documented US\$0.10 per million input tokens. Few-shot routers were not timed and are omitted. Bold: best router in each column except Hyb.\%, which is not ranked (static baselines excluded). ``--'': not applicable; n.m.: not measured.}
+\end{table*}

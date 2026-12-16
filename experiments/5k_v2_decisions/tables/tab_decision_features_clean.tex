@@ -1,0 +1,24 @@
+\begin{table*}[!tp]
+\caption{Decision-model answers as router features (mean over 5 seeds, inner-split (clean) early stopping).}
+\label{tab:decision_features_clean}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Router & Macro-F1 & GN-F1 & AUROC & Acc. \\
+\midrule
+GPT-6 Luna: MLP on query features ($\phi$, \dimd{411}, re-trained) & 0.569 & 0.317 & 0.629 & 0.719 \\
+GPT-6 Luna: MLP on decision features (\dimd{12}) & 0.545 & 0.356 & 0.625 & 0.626 \\
+GPT-6 Luna: MLP on $\phi$ + decision features (\dimd{423}) & 0.596 & 0.358 & 0.675 & 0.736 \\
+GPT-6 Luna: MLP on decision + evidence features (\dimd{14}) & \textbf{0.714} & \textbf{0.552} & 0.768 & 0.806 \\
+GPT-6 Luna: MLP on $\phi$ + decision + evidence features (\dimd{425}) & 0.713 & 0.548 & \textbf{0.774} & \textbf{0.809} \\
+\midrule
+Gemini Decision 2: MLP on query features ($\phi$, \dimd{411}, re-trained) & 0.569 & 0.317 & 0.629 & 0.719 \\
+Gemini Decision 2: MLP on decision features (\dimd{12}) & 0.552 & 0.370 & 0.649 & 0.629 \\
+Gemini Decision 2: MLP on $\phi$ + decision features (\dimd{423}) & 0.587 & 0.359 & 0.655 & 0.712 \\
+Gemini Decision 2: MLP on decision + evidence features (\dimd{14}) & 0.695 & 0.517 & 0.755 & 0.800 \\
+Gemini Decision 2: MLP on $\phi$ + decision + evidence features (\dimd{425}) & 0.685 & 0.506 & 0.765 & 0.787 \\
+\bottomrule
+\end{tabular}}
+
+\par\smallskip\parbox{\linewidth}{\footnotesize\linespread{1}\selectfont Validation split ($n{=}745$), threshold 0.5; mean over seeds 42, 123, 456, 789, 1024. Bold: best value per column. ``--'': not applicable; n.m.: not measured.}
+\end{table*}

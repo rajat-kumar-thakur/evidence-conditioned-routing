@@ -1,0 +1,26 @@
+\begin{table*}[!tp]
+\caption{Decision-model routers versus the MLP router on the HotpotQA validation split.}
+\label{tab:decision_main}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+Router & AUROC & Acc. & Macro-F1 & GN-F1 & Hyb.\% & QA F1 & QA EM & Route ms \\
+\midrule
+Always-Vector & -- & 0.807 & 0.447 & 0.000 & 0.0 & 0.753 & 0.644 & -- \\
+Always-Hybrid & -- & 0.193 & 0.162 & 0.324 & 100.0 & 0.832 & 0.726 & -- \\
+MLP router, query features & 0.626 & 0.738 & 0.592 & 0.348 & 20.8 & 0.784 & 0.675 & \textbf{22} \\
+\midrule
+GPT-6 Luna, zero-shot, question only & 0.660 & 0.730 & 0.579 & 0.328 & 20.8 & 0.782 & 0.674 & 194 \\
+GPT-6 Luna, few-shot, question only & 0.604 & 0.660 & 0.544 & 0.314 & 30.2 & 0.785 & 0.679 & n.m. \\
+GPT-6 Luna, evidence-conditioned & 0.777 & 0.817 & \textbf{0.720} & \textbf{0.556} & 21.7 & \textbf{0.819} & \textbf{0.710} & 142 \\
+\midrule
+Gemini Decision 2, zero-shot, question only & 0.644 & 0.722 & 0.581 & 0.339 & 22.7 & 0.783 & 0.672 & 358 \\
+Gemini Decision 2, few-shot, question only & 0.615 & 0.706 & 0.557 & 0.300 & 22.7 & 0.779 & 0.672 & n.m. \\
+Gemini Decision 2, evidence-conditioned & \textbf{0.779} & \textbf{0.832} & 0.704 & 0.510 & 14.9 & 0.813 & 0.701 & 297 \\
+\midrule
+Oracle & -- & -- & -- & -- & -- & 0.849 & 0.741 & -- \\
+\bottomrule
+\end{tabular}}
+
+\par\smallskip\parbox{\linewidth}{\footnotesize\linespread{1}\selectfont Validation split ($n{=}745$). Thresholds of decision-model routers are tuned on the training split only; the question wording shown for each is the one with the highest training AUROC (GPT-6 Luna: mean of the three zero-shot wordings, mean of the two evidence questions; Gemini Decision 2: mean of the three zero-shot wordings, evidence graph-needed question). Hyb.\%: share of questions sent to the hybrid backend. QA F1/EM: end-to-end answer quality with stored gpt-5.2-2025-12-11 generations. Oracle: better of the vector and hybrid answers per question. Route ms: mean routing time per question measured live and in sequence on 100 validation questions (MLP: feature extraction plus inference; decision models: one request with all questions of the condition). Bold: best router in each column except Hyb.\%, which is not ranked (static baselines and oracle excluded). ``--'': not applicable; n.m.: not measured.}
+\end{table*}

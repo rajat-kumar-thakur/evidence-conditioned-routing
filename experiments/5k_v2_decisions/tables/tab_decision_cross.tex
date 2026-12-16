@@ -1,0 +1,24 @@
+\begin{table*}[!tp]
+\caption{Cross-dataset generalisation ($n{=}200$ questions per dataset).}
+\label{tab:decision_cross}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Router & HotpotQA F1 & Hyb.\% & 2WikiMultiHopQA F1 & Hyb.\% & MuSiQue F1 & Hyb.\% \\
+\midrule
+Always-Vector & 0.578 & 0.0 & 0.391 & 0.0 & 0.185 & 0.0 \\
+Always-Graph & 0.494 & 100.0 & 0.366 & 100.0 & 0.129 & 100.0 \\
+Always-Hybrid & 0.584 & 100.0 & 0.377 & 100.0 & 0.202 & 100.0 \\
+Oracle & 0.674 & -- & 0.516 & -- & 0.273 & -- \\
+Answer-aware cascade (reads gold answer) & 0.598 & 17.0 & 0.384 & 29.5 & 0.190 & 50.0 \\
+MLP router, query features & 0.567 & 22.0 & \textbf{0.396} & 14.0 & 0.200 & 27.0 \\
+\midrule
+GPT-6 Luna, zero-shot, question only & 0.576 & 31.0 & 0.387 & 48.5 & \textbf{0.208} & 57.5 \\
+GPT-6 Luna, evidence-conditioned & 0.588 & 22.0 & 0.366 & 43.5 & 0.203 & 68.5 \\
+Gemini Decision 2, zero-shot, question only & 0.578 & 39.5 & 0.377 & 69.0 & 0.201 & 79.0 \\
+Gemini Decision 2, evidence-conditioned & \textbf{0.598} & 13.5 & 0.366 & 43.5 & 0.199 & 59.5 \\
+\bottomrule
+\end{tabular}}
+
+\par\smallskip\parbox{\linewidth}{\footnotesize\linespread{1}\selectfont Thresholds tuned on the HotpotQA training split and applied unchanged. QA F1 uses stored gpt-4.1-nano generations; Graph\_Needed questions are served by the hybrid backend; Hyb.\%: share of questions sent to it. Oracle: best of the vector, graph and hybrid answers per question. The answer-aware cascade checks whether the gold answer appears in the vector passages and is not deployable. Bold: best router in each F1 column; Hyb.\% is not ranked (static baselines, oracle and cascade excluded). Decision routers use the wording selected on HotpotQA training data; every wording is listed in Table~\Sref{tab:s12}. ``--'': not applicable; n.m.: not measured.}
+\end{table*}

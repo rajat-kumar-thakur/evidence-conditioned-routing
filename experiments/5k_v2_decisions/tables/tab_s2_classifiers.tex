@@ -1,0 +1,22 @@
+\begin{table*}[!tp]
+\caption{Binary routing classifiers on the \dimd{411} query features.}
+\label{tab:s2}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Router & Acc. & Macro-F1 & GN-F1 \\
+\midrule
+MLP, SMOTE + focal loss & 0.738 & \textbf{0.592} & \textbf{0.348} \\
+MLP, SMOTE & 0.749 & 0.566 & 0.284 \\
+MLP, focal loss & 0.730 & 0.530 & 0.224 \\
+MLP, plain & 0.752 & 0.505 & 0.155 \\
+Logistic regression (L2, balanced) & 0.628 & 0.533 & 0.323 \\
+Gradient boosting (weighted) & 0.785 & 0.530 & 0.184 \\
+Random forest (balanced) & \textbf{0.809} & 0.467 & 0.041 \\
+Linear SVC (balanced, calibrated) & 0.807 & 0.447 & 0.000 \\
+Rule-based heuristic & 0.487 & 0.406 & 0.187 \\
+\bottomrule
+\end{tabular}}
+
+\par\smallskip\parbox{\linewidth}{\footnotesize\linespread{1}\selectfont Validation split ($n{=}745$), threshold 0.5. Sources: \texttt{experiments/5k\_v2/comparison.json} (MLPs), \texttt{experiments/5k\_v2\_binary\_sklearn/} (scikit-learn models with standardised features, trained on the same binary split) and \texttt{heuristic\_baseline\_results.json}. Bold: best value per column. ``--'': not applicable; n.m.: not measured.}
+\end{table*}

@@ -1,0 +1,34 @@
+\begin{table*}[!tp]
+\caption{Cross-dataset generalisation for every question wording ($n{=}200$ per dataset).}
+\label{tab:s12}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Router & HotpotQA F1 & Hyb.\% & 2WikiMultiHopQA F1 & Hyb.\% & MuSiQue F1 & Hyb.\% \\
+\midrule
+Always-Vector & 0.578 & 0.0 & 0.391 & 0.0 & 0.185 & 0.0 \\
+Always-Graph & 0.494 & 100.0 & 0.366 & 100.0 & 0.129 & 100.0 \\
+Always-Hybrid & 0.584 & 100.0 & 0.377 & 100.0 & 0.202 & 100.0 \\
+Oracle & 0.674 & -- & 0.516 & -- & 0.273 & -- \\
+Answer-aware cascade (reads gold answer) & 0.598 & 17.0 & 0.384 & 29.5 & 0.190 & 50.0 \\
+MLP router, query features & 0.567 & 22.0 & \textbf{0.396} & 14.0 & 0.200 & 27.0 \\
+\midrule
+GPT-6 Luna: Zero-shot (mechanism) & 0.574 & 26.0 & 0.390 & 46.5 & 0.208 & 54.5 \\
+GPT-6 Luna: Zero-shot (bridge entity) & 0.568 & 40.5 & 0.393 & 50.5 & 0.201 & 64.5 \\
+GPT-6 Luna: Zero-shot (similarity insufficient) & 0.585 & 43.0 & 0.387 & 56.0 & 0.205 & 63.5 \\
+GPT-6 Luna: Zero-shot (mean of 3) & 0.576 & 31.0 & 0.387 & 48.5 & 0.208 & 57.5 \\
+GPT-6 Luna: Evidence: passages insufficient & 0.585 & 19.0 & 0.366 & 40.0 & 0.204 & 63.0 \\
+GPT-6 Luna: Evidence: graph needed & 0.585 & 20.5 & 0.366 & 46.0 & \textbf{0.209} & 65.0 \\
+GPT-6 Luna: Evidence: mean of 2 & 0.588 & 22.0 & 0.366 & 43.5 & 0.203 & 68.5 \\
+Gemini Decision 2: Zero-shot (mechanism) & 0.580 & 39.5 & 0.377 & 68.5 & 0.198 & 79.0 \\
+Gemini Decision 2: Zero-shot (bridge entity) & 0.580 & 40.5 & 0.372 & 70.5 & 0.196 & 77.5 \\
+Gemini Decision 2: Zero-shot (similarity insufficient) & 0.575 & 31.5 & 0.382 & 65.5 & 0.198 & 62.0 \\
+Gemini Decision 2: Zero-shot (mean of 3) & 0.578 & 39.5 & 0.377 & 69.0 & 0.201 & 79.0 \\
+Gemini Decision 2: Evidence: passages insufficient & \textbf{0.598} & 14.5 & 0.366 & 43.0 & 0.194 & 56.0 \\
+Gemini Decision 2: Evidence: graph needed & \textbf{0.598} & 13.5 & 0.366 & 43.5 & 0.199 & 59.5 \\
+Gemini Decision 2: Evidence: mean of 2 & \textbf{0.598} & 13.5 & 0.366 & 42.5 & 0.194 & 55.5 \\
+\bottomrule
+\end{tabular}}
+
+\par\smallskip\parbox{\linewidth}{\footnotesize\linespread{1}\selectfont Thresholds tuned on the HotpotQA training split and applied unchanged. QA F1 uses stored gpt-4.1-nano generations; Graph\_Needed questions are served by the hybrid backend; Hyb.\%: share of questions sent to it. Oracle: best of the vector, graph and hybrid answers per question. The answer-aware cascade checks whether the gold answer appears in the vector passages and is not deployable. Bold: best router in each F1 column; Hyb.\% is not ranked (static baselines, oracle and cascade excluded). ``--'': not applicable; n.m.: not measured.}
+\end{table*}

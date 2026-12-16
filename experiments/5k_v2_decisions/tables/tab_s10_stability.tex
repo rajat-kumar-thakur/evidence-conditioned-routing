@@ -1,0 +1,41 @@
+\begin{table*}[!tp]
+\caption{Determinism of decision-model answers over two repeated runs.}
+\label{tab:s10a}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Router & Questions & Max mean $|\Delta p|$ & Decision flips (\%) \\
+\midrule
+GPT-6 Luna: Zero-shot (mechanism) & 200 & 0.000 & 0.0 \\
+GPT-6 Luna: Zero-shot (bridge entity) & 200 & 0.000 & 0.0 \\
+GPT-6 Luna: Zero-shot (similarity insufficient) & 200 & 0.000 & 0.0 \\
+GPT-6 Luna: Zero-shot (mean of 3) & 200 & 0.000 & 0.0 \\
+Gemini Decision 2: Zero-shot (mechanism) & 200 & 0.000 & 0.0 \\
+Gemini Decision 2: Zero-shot (bridge entity) & 200 & 0.000 & 0.0 \\
+Gemini Decision 2: Zero-shot (similarity insufficient) & 200 & 0.000 & 0.0 \\
+Gemini Decision 2: Zero-shot (mean of 3) & 200 & 0.000 & 0.0 \\
+\bottomrule
+\end{tabular}}
+
+\par\smallskip\parbox{\linewidth}{\footnotesize\linespread{1}\selectfont Validation questions, query-only condition, each repeat compared with the main run; values are the larger of the two repeats. Largest mean absolute probability change 2.5e-10; largest share of flipped routing decisions 0.0\%. No bold: descriptive table. ``--'': not applicable; n.m.: not measured.}
+\end{table*}
+
+\begin{table*}[!tp]
+\caption{Latency saving relative to Always-Hybrid as a function of the graph-to-vector retrieval cost ratio.}
+\label{tab:s10b}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Cost ratio & MLP & GPT-6 query & GPT-6 evid. & Gemini query & Gemini evid. \\
+\midrule
+$C(g)/C(v)=1$ & 18.8 & 10.7 & 13.0 & 2.6 & 7.4 \\
+$C(g)/C(v)=2$ & 28.5 & 21.7 & 23.4 & 14.6 & 19.9 \\
+$C(g)/C(v)=3$ & 35.5 & 29.7 & 31.0 & 23.3 & 28.9 \\
+$C(g)/C(v)=5$ & 45.0 & 40.4 & 41.3 & 35.0 & 41.1 \\
+$C(g)/C(v)=10$ & 57.0 & 54.0 & 54.3 & 49.8 & 56.5 \\
+$C(g)/C(v)=20$ & 66.2 & 64.4 & 64.2 & 61.2 & 68.3 \\
+\bottomrule
+\end{tabular}}
+
+\par\smallskip\parbox{\linewidth}{\footnotesize\linespread{1}\selectfont Measured vector retrieval, generation and routing times; graph retrieval scaled to the stated ratio; hybrid retrieval = vector + graph. Routing rates at each router's tuned threshold. The measured ratio in our deployment is 3.8. No bold: sensitivity analysis. ``--'': not applicable; n.m.: not measured.}
+\end{table*}

@@ -1,0 +1,17 @@
+\begin{table*}[!tp]
+\caption{Outcomes of the MLP router on the validation split and what the evidence-conditioned routers change.}
+\label{tab:failures}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+MLP outcome & $n$ & Ans.\ in $R_v$ (\%) & Ans.\ in $R_g$ (\%) & Bridge (\%) & Fixed (GPT-6) & Fixed (Gemini) \\
+\midrule
+Correct, vector & 498 & 91.8 & 79.7 & 70.7 & -- & -- \\
+False positive & 103 & 94.2 & 80.6 & 91.3 & 88/103 & 96/103 \\
+False negative & 92 & 71.7 & 82.6 & 87.0 & 51/92 & 37/92 \\
+Correct, hybrid & 52 & 53.8 & 90.4 & 92.3 & -- & -- \\
+\bottomrule
+\end{tabular}}
+
+\par\smallskip\parbox{\linewidth}{\footnotesize\linespread{1}\selectfont Ans.\ in $R_v$ / $R_g$: share of questions whose vector / graph passages contain the gold answer string (an offline diagnostic, never shown to any router). Fixed by: errors of the MLP that the evidence-conditioned router routes correctly. New errors introduced on questions the MLP routed correctly: GPT-6 Luna: 80; Gemini Decision 2: 63. No bold: descriptive table. ``--'': not applicable; n.m.: not measured.}
+\end{table*}

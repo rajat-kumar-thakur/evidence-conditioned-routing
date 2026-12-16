@@ -1,0 +1,22 @@
+\begin{table*}[!tp]
+\caption{Answer F1 by HotpotQA question type and level on the validation split.}
+\label{tab:s6}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+Question type & Vector & Hybrid & MLP & GPT-6 query & GPT-6 evid. & Gemini query & Gemini evid. & Oracle \\
+\midrule
+Bridge, easy ($n{=}154$) & 0.772 & \textbf{0.841} & 0.778 & 0.776 & 0.813 & 0.776 & 0.797 & 0.844 \\
+Bridge, medium ($n{=}337$) & 0.735 & \textbf{0.851} & 0.803 & 0.789 & 0.836 & 0.787 & 0.828 & 0.864 \\
+Bridge, hard ($n{=}83$) & 0.678 & \textbf{0.779} & 0.714 & 0.721 & 0.753 & 0.730 & 0.741 & 0.801 \\
+Bridge, all ($n{=}574$) & 0.737 & \textbf{0.838} & 0.784 & 0.776 & 0.818 & 0.776 & 0.807 & 0.849 \\
+Comparison, easy ($n{=}31$) & 0.810 & 0.789 & 0.778 & 0.810 & 0.789 & 0.810 & \textbf{0.821} & 0.821 \\
+Comparison, medium ($n{=}111$) & 0.816 & 0.833 & 0.792 & 0.810 & 0.850 & 0.816 & \textbf{0.852} & 0.870 \\
+Comparison, hard ($n{=}29$) & \textbf{0.762} & \textbf{0.762} & \textbf{0.762} & \textbf{0.762} & \textbf{0.762} & \textbf{0.762} & \textbf{0.762} & 0.797 \\
+Comparison, all ($n{=}171$) & 0.806 & 0.813 & 0.784 & 0.802 & 0.824 & 0.806 & \textbf{0.831} & 0.849 \\
+All ($n{=}745$) & 0.753 & \textbf{0.832} & 0.784 & 0.782 & 0.819 & 0.783 & 0.813 & 0.849 \\
+\bottomrule
+\end{tabular}}
+
+\par\smallskip\parbox{\linewidth}{\footnotesize\linespread{1}\selectfont Stored GPT-5.2 generations; Graph\_Needed questions served by the hybrid backend. Every cell uses validation questions only. Bold: best non-oracle value in each row. ``--'': not applicable; n.m.: not measured.}
+\end{table*}

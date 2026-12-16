@@ -1,0 +1,122 @@
+[
+  {
+    "group": "Question only",
+    "label": "Logistic regression",
+    "macro_f1": 0.5332470839958474,
+    "low": 0.49584784600543425,
+    "high": 0.570859008609289,
+    "interval": "boot"
+  },
+  {
+    "group": "Question only",
+    "label": "Gradient boosting",
+    "macro_f1": 0.5300129325300444,
+    "low": 0.4910997330418573,
+    "high": 0.5717134090423563,
+    "interval": "boot"
+  },
+  {
+    "group": "Question only",
+    "label": "MLP router (published)",
+    "macro_f1": 0.5920490636293944,
+    "low": 0.5499801397791599,
+    "high": 0.6332167594730409,
+    "interval": "boot"
+  },
+  {
+    "group": "Question only",
+    "label": "MLP, fine-tuned encoder",
+    "macro_f1": 0.6065943502378743,
+    "low": 0.5664956164229138,
+    "high": 0.6456003578873857,
+    "interval": "boot"
+  },
+  {
+    "group": "Question only",
+    "label": "GPT-6 Luna, zero-shot",
+    "macro_f1": 0.5794967271256835,
+    "low": 0.5404731312592114,
+    "high": 0.6198058194684044,
+    "interval": "boot"
+  },
+  {
+    "group": "Question only",
+    "label": "GPT-6 Luna, few-shot",
+    "macro_f1": 0.5443358983099198,
+    "low": 0.5050972760457123,
+    "high": 0.5803776958515876,
+    "interval": "boot"
+  },
+  {
+    "group": "Question only",
+    "label": "Gemini Dec. 2, zero-shot",
+    "macro_f1": 0.5813936444255038,
+    "low": 0.5437935148117958,
+    "high": 0.622476307619932,
+    "interval": "boot"
+  },
+  {
+    "group": "Question only",
+    "label": "Gemini Dec. 2, few-shot",
+    "macro_f1": 0.5571266093197358,
+    "low": 0.5194230993839977,
+    "high": 0.5958669888664061,
+    "interval": "boot"
+  },
+  {
+    "group": "Question only",
+    "label": "MLP + GPT-6 Luna judgements",
+    "macro_f1": 0.5957135002224379,
+    "low": 0.5844149121623275,
+    "high": 0.6070120882825482,
+    "interval": "seeds"
+  },
+  {
+    "group": "Question only",
+    "label": "MLP + Gemini Dec. 2 judgements",
+    "macro_f1": 0.5865343722959896,
+    "low": 0.5590486836345641,
+    "high": 0.6140200609574151,
+    "interval": "seeds"
+  },
+  {
+    "group": "After first-stage retrieval",
+    "label": "MLP + retrieval statistics",
+    "macro_f1": 0.595140128871982,
+    "low": 0.5534150831231135,
+    "high": 0.6337917468537814,
+    "interval": "boot"
+  },
+  {
+    "group": "After first-stage retrieval",
+    "label": "GPT-6 Luna, evidence",
+    "macro_f1": 0.7203453453453453,
+    "low": 0.6799011389509712,
+    "high": 0.7581999983225903,
+    "interval": "boot"
+  },
+  {
+    "group": "After first-stage retrieval",
+    "label": "Gemini Dec. 2, evidence",
+    "macro_f1": 0.704294673334921,
+    "low": 0.6584731013640033,
+    "high": 0.7453174812045823,
+    "interval": "boot"
+  },
+  {
+    "group": "After first-stage retrieval",
+    "label": "MLP + GPT-6 Luna incl. evidence",
+    "macro_f1": 0.7140518653924411,
+    "low": 0.7018443064888596,
+    "high": 0.7262594242960226,
+    "interval": "seeds"
+  },
+  {
+    "group": "After first-stage retrieval",
+    "label": "MLP + Gemini Dec. 2 incl. evidence",
+    "macro_f1": 0.6952109263600702,
+    "low": 0.6912747465605397,
+    "high": 0.6991471061596007,
+    "interval": "seeds"
+  }
+]
