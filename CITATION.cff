@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this code or data, please cite it as below."
 title: "Evidence-conditioned routing between vector and graph retrieval: code and data"
-version: 1.0.0
+version: 1.0.1
 date-released: 2026-12-16
 license: MIT
 doi: 10.5281/zenodo.25288002
