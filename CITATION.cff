@@ -4,6 +4,7 @@ title: "Evidence-conditioned routing between vector and graph retrieval: code an
 version: 1.0.0
 date-released: 2026-12-16
 license: MIT
+doi: 10.5281/zenodo.25288002
 repository-code: "https://github.com/rajat-kumar-thakur/evidence-conditioned-routing"
 abstract: >-
   Code, data and results for routing multi-hop questions between a vector

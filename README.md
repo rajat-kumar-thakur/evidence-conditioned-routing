@@ -1,5 +1,7 @@
 # Evidence-conditioned routing between vector and graph retrieval
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25288002.svg)](https://doi.org/10.5281/zenodo.25288002)
+
 Code and data for the paper **"When is the knowledge graph needed? Evidence-conditioned routing between vector and graph retrieval for multi-hop question answering"** by Rajat Kumar Thakur and Deepika Gupta (Indian Institute of Information Technology Vadodara, International Campus Diu). The paper is under review.
 
 ## What the paper finds
@@ -60,4 +62,4 @@ The vector store (2.7 GB) and knowledge-graph caches (0.3 to 0.6 GB each) are no
 
 ## Licence and citation
 
-Code: MIT (`LICENSE`). Data: see `data/LICENSE-DATA.md`. Citation metadata is in `CITATION.cff`.
+Code: MIT (`LICENSE`). Data: see `data/LICENSE-DATA.md`. The code and data are archived on Zenodo, DOI [10.5281/zenodo.25288002](https://doi.org/10.5281/zenodo.25288002) (all versions); citation metadata is in `CITATION.cff`.
